@@ -13,7 +13,7 @@ const schema = z
     id: z
       .string()
       .trim()
-      .regex(/^[a-zA-Z0-9_]*$/, 'Only letters, numbers, and underscores are allowed')
+      .regex(/^[a-zA-Z0-9_-]*$/, 'Only letters, numbers, dashes, and underscores!')
       .max(30, 'ID must be 30 characters or less'),
     name: z.string().trim().min(1, 'Please enter an event name.'),
     dateType: z.enum(['dates', 'days']),
