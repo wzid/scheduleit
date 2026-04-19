@@ -23,7 +23,7 @@ export async function load({ params }: { params: { slug: string } }) {
 
   const event = await db.query.events.findFirst({ where: eq(events.id, params.slug) });
   if (!event) {
-    throw error(404, `Could not find event with id ${params.slug}`);
+    throw error(404, `Could not find event with ID ${params.slug}`);
   }
 
   const eventUsers = await db
