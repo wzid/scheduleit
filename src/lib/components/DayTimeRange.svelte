@@ -10,6 +10,7 @@
   import { innerWidth } from 'svelte/reactivity/window';
   import { formatInTimeZone } from 'date-fns-tz';
   import CheckIcon from '@lucide/svelte/icons/check';
+  import XIcon from '@lucide/svelte/icons/x';
 
   interface Props {
     users: Array<User>;
@@ -428,12 +429,10 @@
                       handleTouchStart(e, getDayIndex(chunkIndex, dayIndex), timeIndex)}
                   ></div>
                 {:else}
-                  {@const slotBackgroundColor = getShade(
-                    getDayIndex(chunkIndex, dayIndex),
-                    timeIndex
-                  )}
+                  {@const slotBackgroundColor = getShade(getDayIndex(chunkIndex, dayIndex), timeIndex)}
                   {@const slotDateTimeString = getDateAndTimeString(getDayIndex(chunkIndex, dayIndex), timeIndex)}
                   {@const slotAvailableUsers = getUsersForSlot(getDayIndex(chunkIndex, dayIndex), timeIndex)}
+                  {@const slotUnavailableUsers = users.filter((u) => !slotAvailableUsers.includes(u))}
 
                   <!-- svelte-ignore a11y_no_static_element_interactions -->
                   <!-- svelte-ignore a11y_mouse_events_have_key_events -->
@@ -451,23 +450,31 @@
                   >
                     <div class="absolute hidden size-full bg-black/20 group-hover:block"></div>
                     <div
-                      class="pointer-events-none absolute left-1/2 top-6 z-10 hidden -translate-x-1/2 whitespace-nowrap group-hover:block"
+                      class="pointer-events-none absolute left-1/2 top-6 z-10 hidden -translate-x-1/2 group-hover:block"
                     >
                       <div
-                        class="grid select-none gap-0.5 rounded-lg bg-zinc-700/65 px-2 py-1 text-sm text-zinc-300 shadow-lg backdrop-blur-sm"
+                        class="grid w-max max-w-52 select-none gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800/65 px-2 py-1 text-sm text-zinc-300 shadow-lg backdrop-blur-sm"
                       >
                         <div>
                           <p class="font-semibold text-white">{slotDateTimeString}</p>
                           <p>{slotAvailableUsers.length}/{users.length} available</p>
                         </div>
-                        <ul>
-                          {#each slotAvailableUsers as availableUser}
-                            <li class="flex items-center gap-1">
-                              <CheckIcon class="-mb-0.5 size-4 text-green-400" />
-                              {availableUser.name}
-                            </li>
-                          {/each}
-                        </ul>
+                        {#if slotAvailableUsers.length > 0}
+                          <div class="flex items-start gap-1">
+                            <CheckIcon class="mt-0.5 size-4 shrink-0 text-green-400" />
+                            <p class="text-pretty text-zinc-200">
+                              {slotAvailableUsers.map((u) => u.name).join(', ')}
+                            </p>
+                          </div>
+                        {/if}
+                        {#if slotUnavailableUsers.length > 0}
+                          <div class="flex items-start gap-1">
+                            <XIcon class="mt-0.5 size-4 shrink-0 text-red-400" />
+                            <p class="text-pretty leading-5 text-zinc-400">
+                              {slotUnavailableUsers.map((u) => u.name).join(', ')}
+                            </p>
+                          </div>
+                        {/if}
                       </div>
                     </div>
                   </div>

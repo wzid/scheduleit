@@ -187,7 +187,7 @@
 
 <svelte:body onkeydown={handleKeyDown} />
 
-<h1>{event.name}</h1>
+<h1 class="text-pretty">{event.name}</h1>
 
 <div class="mt-4 flex w-fit gap-3">
   <Button
