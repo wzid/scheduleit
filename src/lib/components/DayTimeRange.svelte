@@ -16,6 +16,7 @@
     slotLabel
   } from '$lib/time/eventGrid';
   import { applyRectDrag, beginRectDrag, type RectDrag } from '$lib/selection/rectangle';
+  import { createPointerDrag } from '$lib/selection/pointerDrag';
   import CheckIcon from '@lucide/svelte/icons/check';
   import XIcon from '@lucide/svelte/icons/x';
 
@@ -135,76 +136,45 @@
   }
 
   // START DRAG LOGIC
-  let dragging = false;
-  let dragStartDayIndex = -1;
-  let dragStartTimeIndex = -1;
-  let drag: RectDrag | null = null;
+  let dragSnapshot: RectDrag | null = null;
 
-  function handleDragStart(e: Event, dayIndex: number, timeIndex: number) {
-    if (!recording) {
-      return;
+  const dragger = createPointerDrag<[number, number]>({
+    hit(el) {
+      const cellEl = el?.closest?.('[data-day-index]');
+      if (!cellEl) return null;
+      const day = Number(cellEl.getAttribute('data-day-index'));
+      const time = Number(cellEl.getAttribute('data-time-index'));
+      // cells are re-used across chunks; compare by value via a cached tuple
+      return cellKey(day, time);
+    },
+    start([day, time]) {
+      const started = beginRectDrag(get(selectedSlots), day, time);
+      dragSnapshot = started.drag;
+      selectedSlots.set(started.grid);
+    },
+    move([day, time]) {
+      if (dragSnapshot) selectedSlots.set(applyRectDrag(dragSnapshot, day, time));
+    },
+    end(commit) {
+      if (!commit && dragSnapshot) selectedSlots.set(dragSnapshot.snapshot);
+      dragSnapshot = null;
     }
+  });
 
-    e.preventDefault();
-
-    dragging = true;
-    dragStartDayIndex = dayIndex;
-    dragStartTimeIndex = timeIndex;
-
-    // if starting on a selected slot, then remove (false). otherwise, add (true)
-    const started = beginRectDrag(get(selectedSlots), dayIndex, timeIndex);
-    drag = started.drag;
-    selectedSlots.set(started.grid);
+  // stable tuples so `cell === last` in the drag controller detects "same cell"
+  const cellKeys = new Map<number, [number, number]>();
+  function cellKey(day: number, time: number): [number, number] {
+    const k = day * 10000 + time;
+    let v = cellKeys.get(k);
+    if (!v) cellKeys.set(k, (v = [day, time]));
+    return v;
   }
 
-  function handleDragOver(dayIndex: number, timeIndex: number) {
-    if (!dragging || !drag || dragStartDayIndex === -1 || dragStartTimeIndex === -1) {
-      return;
-    }
-    selectedSlots.set(applyRectDrag(drag, dayIndex, timeIndex));
+  function handlePointerDown(e: PointerEvent) {
+    if (!recording) return;
+    dragger.down(e);
   }
 
-  function handleTouchMove(e: TouchEvent) {
-    if (!dragging) {
-      return;
-    }
-
-    // prevent scrolling and other touch behaviors
-    e.preventDefault();
-    e.stopPropagation();
-
-    const touch = e.touches[0];
-
-    const element = document.elementFromPoint(touch.clientX, touch.clientY);
-    if (!element) {
-      return;
-    }
-
-    const dayIndex = parseInt(element.getAttribute('data-day-index') || '-1');
-    const timeIndex = parseInt(element.getAttribute('data-time-index') || '-1');
-
-    if (dayIndex === -1 || timeIndex === -1) {
-      return;
-    }
-
-    handleDragOver(dayIndex, timeIndex);
-  }
-
-  function handleTouchStart(e: TouchEvent, dayIndex: number, timeIndex: number) {
-    // prevent any default touch behaviors
-    e.preventDefault();
-    e.stopPropagation();
-    handleDragStart(e, dayIndex, timeIndex);
-  }
-
-  function handleDragStop() {
-    if (!dragging) {
-      return;
-    }
-    dragging = false;
-    dragStartDayIndex = dragStartTimeIndex = -1;
-    drag = null;
-  }
   // END DRAG LOGIC
 
   const parseDay = formatColumnDate;
@@ -215,10 +185,9 @@
 </script>
 
 <svelte:window
-  onmouseup={handleDragStop}
-  ontouchend={handleDragStop}
-  ontouchmove={handleTouchMove}
-  ontouchcancel={handleDragStop}
+  onpointermove={dragger.move}
+  onpointerup={dragger.up}
+  onpointercancel={dragger.cancel}
 />
 
 <div class="flex w-full max-w-2xl flex-col items-center md:w-fit">
@@ -226,7 +195,7 @@
   <div class="flex w-full flex-col gap-6">
     {#each chunkedDays as chunk, chunkIndex}
       <!-- Outer div -->
-      <div class={cn('w-fit', recording && 'touch-none')}>
+      <div class="w-fit">
         <!-- Day labels -->
         <div class="flex w-full justify-center gap-[1px] pb-1 pl-16 md:pl-20">
           <!-- Empty cell for time labels -->
@@ -268,16 +237,17 @@
 
           <!-- Actual Grid -->
           <!-- svelte-ignore a11y_no_static_element_interactions -->
+          <!-- touch-action: none only on the cells, so a finger on the labels still scrolls -->
           <div
-            class="grid gap-x-[1px]"
+            class={cn('grid gap-x-[1px]', recording && 'touch-none select-none')}
+            data-testid="slot-grid"
+            onpointerdown={handlePointerDown}
+            oncontextmenu={(e) => recording && e.preventDefault()}
             style="grid-template-columns: repeat({chunk.length}, minmax(0, 1fr)); grid-template-rows: repeat({timeSlots.length}, minmax(0, 1fr));"
           >
             {#each timeSlots as _timeSlot, timeIndex}
               {#each chunk as _day, dayIndex}
                 {#if recording}
-                  <!-- svelte-ignore a11y_click_events_have_key_events -->
-                  <!-- svelte-ignore a11y_no_static_element_interactions -->
-                  <!-- svelte-ignore a11y_mouse_events_have_key_events -->
                   <div
                     class={cn(
                       isSlotSelected(getDayIndex(chunkIndex, dayIndex), timeIndex)
@@ -293,11 +263,6 @@
                     )}
                     data-day-index={getDayIndex(chunkIndex, dayIndex)}
                     data-time-index={timeIndex}
-                    onmousedown={(e) =>
-                      handleDragStart(e, getDayIndex(chunkIndex, dayIndex), timeIndex)}
-                    onmouseover={() => handleDragOver(getDayIndex(chunkIndex, dayIndex), timeIndex)}
-                    ontouchstart={(e) =>
-                      handleTouchStart(e, getDayIndex(chunkIndex, dayIndex), timeIndex)}
                   ></div>
                 {:else}
                   {@const slotBackgroundColor = getShade(

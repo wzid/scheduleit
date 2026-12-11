@@ -1,154 +1,94 @@
 <script lang="ts">
   import { DAY_ABBREVIATIONS, type DayAbbreviation } from '$lib/constants';
+  import { applyRangeDrag } from '$lib/selection/rectangle';
+  import { createPointerDrag } from '$lib/selection/pointerDrag';
   import { cn } from '$lib/utils';
   import { get, type Writable } from 'svelte/store';
-
-  // create a map from the day to the selected state
-  const daysSelected: Map<Readonly<string>, boolean> = new Map(
-    DAY_ABBREVIATIONS.map((day) => [day, false])
-  );
 
   interface Props {
     value: Writable<DayAbbreviation[]>;
   }
 
   let { value }: Props = $props();
-  let dragStartIdx = -1;
-  let dragEndIdx = $state(-1);
-  let lastDragOverIdx = -1;
 
-  let dragging = false;
-  let removing = false;
-  let touching = $state(false);
-  let count = $state(0);
+  const toFlags = (days: DayAbbreviation[]) => DAY_ABBREVIATIONS.map((d) => days.includes(d));
+  const toDays = (flags: boolean[]) => DAY_ABBREVIATIONS.filter((_, i) => flags[i]);
 
-  const updateDays = (days: DayAbbreviation[]) => {
-    daysSelected.forEach((_, key) => daysSelected.set(key, false));
-    days.forEach((day) => daysSelected.set(day, true));
-    count++;
-  };
+  let committed = $state(toFlags(get(value)));
+  value.subscribe((days) => (committed = toFlags(days)));
 
-  updateDays(get(value));
-  value.subscribe(updateDays);
+  let drag = $state<{ anchor: number; current: number; action: boolean } | null>(null);
+  const shown = $derived(
+    drag ? applyRangeDrag(committed, drag.anchor, drag.current, drag.action) : committed
+  );
 
-  const isBlockSelected = (i: number) => {
-    if (dragging) {
-      let inDragRange: boolean =
-        (dragStartIdx <= i && i <= dragEndIdx) || (dragEndIdx <= i && i <= dragStartIdx);
-      if (removing) {
-        if (inDragRange) {
-          return false;
-        } else {
-          return daysSelected.get(DAY_ABBREVIATIONS[i]);
-        }
-      } else {
-        return inDragRange || daysSelected.get(DAY_ABBREVIATIONS[i]);
-      }
-    } else {
-      return daysSelected.get(DAY_ABBREVIATIONS[i]);
+  const dragger = createPointerDrag<number>({
+    hit(el) {
+      const button = el?.closest?.('[data-day]');
+      if (!button) return null;
+      const index = DAY_ABBREVIATIONS.indexOf(button.getAttribute('data-day') as DayAbbreviation);
+      return index === -1 ? null : index;
+    },
+    start(i) {
+      // starting on a selected day removes, otherwise adds
+      drag = { anchor: i, current: i, action: !committed[i] };
+    },
+    move(i) {
+      if (drag) drag = { ...drag, current: i };
+    },
+    end(commit) {
+      if (commit && drag) value.set(toDays(shown));
+      drag = null;
     }
-  };
+  });
 
-  const fixSelection = () => {
-    if (dragEndIdx < dragStartIdx) {
-      const temp = dragStartIdx;
-      dragStartIdx = dragEndIdx;
-      dragEndIdx = temp;
-    }
-  };
-
-  const handleDragStart = (i: number) => {
-    dragging = true;
-    dragStartIdx = i;
-    removing = daysSelected.get(DAY_ABBREVIATIONS[i]) ?? false;
-    count++;
-  };
-
-  const handleDragOver = (i: number) => {
-    if (!dragging || lastDragOverIdx === i) return;
-    lastDragOverIdx = i;
-    dragEndIdx = i;
-    count++;
-  };
-
-  const handleDragStop = () => {
-    if (!dragging) return;
-    fixSelection();
-    dragging = false;
-    lastDragOverIdx = -1;
-    for (let i = dragStartIdx; i <= dragEndIdx; i++) {
-      daysSelected.set(DAY_ABBREVIATIONS[i], !removing);
-    }
-
-    const days: DayAbbreviation[] = [];
-    for (let i = 0; i < daysSelected.size; i++) {
-      const day = DAY_ABBREVIATIONS[i];
-      if (daysSelected.get(day)) {
-        days.push(day);
-      }
-    }
-    value.set(days);
-
-    removing = false;
-  };
+  // Keyboard (Enter/Space on the focused button) arrives as a click with detail 0.
+  // Pointer clicks (detail >= 1) are already handled by the drag.
+  function handleClick(e: MouseEvent, i: number) {
+    if (e.detail !== 0) return;
+    const next = [...committed];
+    next[i] = !next[i];
+    value.set(toDays(next));
+  }
 </script>
 
-<svelte:body
-  onmouseup={() => {
-    if (touching) return;
-    handleDragStop();
-  }}
+<svelte:window
+  onpointermove={dragger.move}
+  onpointerup={dragger.up}
+  onpointercancel={dragger.cancel}
 />
 
-<div class="overflow-hidden rounded-lg bg-zinc-800">
-  {#key count}
-    <div class="flex flex-wrap">
-      {#each DAY_ABBREVIATIONS as day, i}
-        <!-- svelte-ignore a11y_no_static_element_interactions, a11y_mouse_events_have_key_events -->
-        <button
-          type="button"
-          data-day={day}
-          onmousedown={() => {
-            if (touching) return;
-            handleDragStart(i);
-          }}
-          onmouseover={() => {
-            if (touching) return;
-            handleDragOver(i);
-          }}
-          ontouchstart={() => {
-            touching = true;
-            handleDragStart(i);
-            dragEndIdx = i;
-            handleDragStop();
-          }}
+<!-- pan-y: a vertical swipe scrolls the page (and cancels the drag); a horizontal one selects -->
+<div class="touch-pan-y select-none overflow-hidden rounded-lg bg-zinc-800">
+  <div class="flex flex-wrap" role="group" aria-label="Days of the week">
+    {#each DAY_ABBREVIATIONS as day, i}
+      <button
+        type="button"
+        data-day={day}
+        aria-pressed={shown[i]}
+        onpointerdown={dragger.down}
+        onclick={(e) => handleClick(e, i)}
+        class={cn(
+          'relative flex w-[14.28%] flex-col items-center justify-center py-3 transition-all duration-150',
+          shown[i] ? 'bg-peach-200' : 'bg-zinc-800 hover:bg-zinc-700'
+        )}
+      >
+        <span class={cn('mb-1 font-semibold', shown[i] ? 'text-peach-900' : 'text-zinc-400')}>
+          {day}
+        </span>
+        <div
           class={cn(
-            'relative flex w-[14.28%] flex-col items-center justify-center py-3 transition-all duration-150',
-            isBlockSelected(i) ? 'bg-peach-200' : 'bg-zinc-800 hover:bg-zinc-700'
+            'h-2 w-2 rounded-full transition-all duration-150',
+            shown[i] ? 'scale-100 bg-peach-900' : 'scale-75 bg-zinc-600 opacity-50'
           )}
-        >
-          <span
-            class={cn(
-              'mb-1 font-semibold',
-              isBlockSelected(i) ? 'text-peach-900' : 'text-zinc-400'
-            )}
-          >
-            {day}
-          </span>
-          <div
-            class={cn(
-              'h-2 w-2 rounded-full transition-all duration-150',
-              isBlockSelected(i) ? 'scale-100 bg-peach-900' : 'scale-75 bg-zinc-600 opacity-50'
-            )}
-          ></div>
-          <div
-            class={cn(
-              'absolute bottom-0 left-0 right-0 h-0.5 transition-all duration-150',
-              isBlockSelected(i) ? 'bg-peach-300' : 'bg-transparent'
-            )}
-          ></div>
-        </button>
-      {/each}
-    </div>
-  {/key}
+        ></div>
+        <div
+          class={cn(
+            'absolute bottom-0 left-0 right-0 h-0.5 transition-all duration-150',
+            shown[i] ? 'bg-peach-300' : 'bg-transparent'
+          )}
+        ></div>
+      </button>
+    {/each}
+  </div>
 </div>
