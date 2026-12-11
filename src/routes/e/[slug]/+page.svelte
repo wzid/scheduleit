@@ -21,10 +21,6 @@
   let { data } = $props();
   const event = data.event;
 
-  // Get the user's local timezone
-  const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const isLocalTimezoneDifferent = localTimeZone !== event.timeZone;
-
   const usersWritable = writable(data.users);
   let users: Array<User> = $state([]);
 
@@ -70,13 +66,12 @@
     }
   });
 
-
   // derived helps it update the shades when the users change
   const shades = $derived(shadeGradient(users.length));
   const recordedDays = writable<DayAbbreviation[]>([]);
 
   let activeUserId = $state<string | null>(null);
-  let activeUserPassword = $state<string | null>(null); 
+  let activeUserPassword = $state<string | null>(null);
 
   let recording = $state(false);
   let focusUserInput = $state(false);
@@ -224,10 +219,7 @@
   <div class="w-[7.5rem]">
     <!-- Edit Controls -->
     {#if recording}
-      <div
-        class="!overflow-visible pb-3"
-        transition:slide={{ duration: 100 }}
-      >
+      <div class="!overflow-visible pb-3" transition:slide={{ duration: 100 }}>
         <div transition:fade={{ duration: 500, easing: expoInOut }}>
           <p class="w-[12rem] text-balance pb-2 text-sm text-zinc-400">
             Click on individual time slots to toggle your availability.
@@ -326,12 +318,6 @@
   </div>
 
   <div class="flex w-fit flex-col items-center">
-    {#if isLocalTimezoneDifferent}
-      <div class="mb-2 ml-20 text-xs italic text-zinc-400">
-        Shown in your time zone ({localTimeZone})
-      </div>
-    {/if}
-
     <div
       class="mb-2 ml-16 flex items-center gap-2 rounded-lg bg-white/10 px-2 py-1 text-sm tabular-nums tracking-widest text-zinc-300 md:ml-20"
     >

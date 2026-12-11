@@ -326,3 +326,42 @@ describe('properties against the answer key', () => {
     );
   });
 });
+
+describe('purity', () => {
+  it('the grid depends only on its explicit zones, never on the process zone', () => {
+    const zones = [
+      'America/Chicago',
+      'UTC',
+      'Pacific/Auckland',
+      'Asia/Kolkata',
+      'America/St_Johns',
+      'Pacific/Kiritimati'
+    ];
+    fc.assert(
+      fc.property(
+        fc.constantFrom(...zones),
+        fc.constantFrom(...zones),
+        fc.constantFrom(...zones),
+        fc.date({
+          min: new Date('2026-12-01T00:00:00Z'),
+          max: new Date('2028-12-31T00:00:00Z'),
+          noInvalidDate: true
+        }),
+        (eventTz, viewerTz, processTz, d) => {
+          const input = {
+            startTime: 9,
+            endTime: 17,
+            timeline: dates(d.toISOString().slice(0, 10)),
+            eventTimeZone: eventTz,
+            viewerTimeZone: viewerTz,
+            now: DEC_11
+          };
+          const a = asViewer(viewerTz, () => buildEventGrid(input));
+          const b = asViewer(processTz, () => buildEventGrid(input));
+          expect(b).toEqual(a);
+        }
+      ),
+      { numRuns: 200 }
+    );
+  });
+});

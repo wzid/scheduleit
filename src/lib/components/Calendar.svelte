@@ -1,5 +1,6 @@
 <script lang="ts">
   import { createCalendar, melt, type CreateCalendarProps } from '@melt-ui/svelte';
+  import { getLocalTimeZone, today, type DateValue } from '@internationalized/date';
   import { cn } from '$lib/utils';
   import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
@@ -7,42 +8,30 @@
   interface Props {
     className?: string | undefined;
     value: CreateCalendarProps<true>['value'];
+    /** The event's time zone: "today" (and so which dates are in the past) is judged there. */
+    timeZone?: string;
   }
 
-  let { className = undefined, value }: Props = $props();
+  let { className = undefined, value, timeZone = getLocalTimeZone() }: Props = $props();
+
+  // disables days before today in the event's time zone
+  const isPast = (date: DateValue, tz: string) => date.compare(today(tz)) < 0;
 
   const {
     elements: { calendar, heading, grid, cell, prevButton, nextButton },
     states: { months, headingValue, weekdays },
-    helpers: { isDateDisabled, isDateUnavailable }
+    helpers: { isDateDisabled, isDateUnavailable },
+    options
   } = createCalendar({
     value,
     multiple: true,
-    // disables days before the current day - written in a verbose way for clarity
-    isDateDisabled: (date) => {
-      const currentDate = new Date();
-      const currentYear = currentDate.getFullYear();
-      const currentMonth = currentDate.getMonth();
-      const currentDay = currentDate.getDate();
+    isDateDisabled: (date) => isPast(date, timeZone)
+  });
 
-      // disable if year is in the past
-      if (date.year < currentYear) {
-        return true;
-      }
-
-      // disable if year is current but month is in the past
-      if (date.year === currentYear && date.month - 1 < currentMonth) {
-        return true;
-      }
-
-      // disable if year and month are current but day is in the past
-      if (date.year === currentYear && date.month - 1 === currentMonth && date.day < currentDay) {
-        return true;
-      }
-
-      // date is good
-      return false;
-    }
+  // re-evaluate when the user picks a different event time zone
+  $effect(() => {
+    const tz = timeZone;
+    options.isDateDisabled.set((date) => isPast(date, tz));
   });
 </script>
 

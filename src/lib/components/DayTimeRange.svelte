@@ -1,18 +1,13 @@
 <script lang="ts">
   import { writable, get } from 'svelte/store';
-  import {
-    DAY_ABBREVIATIONS,
-    DAYS_OF_THE_WEEK,
-    type DayAbbreviation,
-    type User
-  } from '$lib/constants';
+  import { DAYS_OF_THE_WEEK, type DayAbbreviation, type User } from '$lib/constants';
   import { shadeGradient, cn } from '$lib/utils';
   import { innerWidth } from 'svelte/reactivity/window';
   import {
     buildEventGrid,
     formatColumnDate,
     formatTime,
-    parseDayAsDate,
+    weekdayOf,
     slotLabel
   } from '$lib/time/eventGrid';
   import { applyRectDrag, beginRectDrag, type RectDrag } from '$lib/selection/rectangle';
@@ -197,6 +192,20 @@
 <svelte:document onvisibilitychange={() => document.hidden && dragger.abort(true)} />
 
 <div class="flex w-full max-w-2xl flex-col items-center md:w-fit">
+  {#if eventGrid.displayTimeZone !== timeZone || localTimeZone !== timeZone}
+    <div
+      class="mb-2 ml-16 text-xs italic text-zinc-400 md:ml-20"
+      data-testid="display-tz"
+      data-tz={eventGrid.displayTimeZone}
+    >
+      {#if eventGrid.displayTimeZone === localTimeZone}
+        Shown in your time zone ({localTimeZone})
+      {:else}
+        Shown in the event's time zone ({timeZone}): the time difference to {localTimeZone} changes between
+        these dates (daylight saving)
+      {/if}
+    </div>
+  {/if}
   <!-- Main outer loop -->
   <div class="flex w-full flex-col gap-6">
     {#each chunkedDays as chunk, chunkIndex}
@@ -210,7 +219,7 @@
               class="flex w-20 flex-col items-center justify-center text-center text-sm font-medium text-zinc-400"
             >
               <p class="text-xs leading-none">
-                {!isDaysTimeline ? DAY_ABBREVIATIONS[parseDayAsDate(day).getDay()] : ''}
+                {!isDaysTimeline ? weekdayOf(day) : ''}
               </p>
               <p data-testid="column-label">
                 {isDaysTimeline ? day : parseDay(day as string)}

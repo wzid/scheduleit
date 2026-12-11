@@ -118,7 +118,7 @@
           <p class="text-sm text-zinc-500">What dates might work?</p>
         </div>
         {#if $errors.dates?._errors}<p class="invalid !-mt-2">{$errors.dates?._errors[0]}</p>{/if}
-        <Calendar className="w-full" value={dates} />
+        <Calendar className="w-full" value={dates} timeZone={$selectedTz.value} />
       {:else}
         <div>
           <h2>Days Available</h2>

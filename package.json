@@ -51,6 +51,7 @@
   },
   "type": "module",
   "dependencies": {
+    "@internationalized/date": "^3.8.0",
     "@libsql/client": "^0.15.3",
     "@lucide/svelte": "^0.487.0",
     "@sveltejs/adapter-vercel": "^5.7.0",
