@@ -9,3 +9,9 @@ node_modules
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vercel
+
+# test output
+/e2e/.tmp
+/test-results
+/playwright-report
+/coverage
