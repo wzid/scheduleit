@@ -8,7 +8,6 @@ import { E2E_DB_FILE, E2E_PORT } from './e2e/env';
 //               pointer events (weaker evidence, see e2e/helpers/input.ts)
 export default defineConfig({
   testDir: 'e2e',
-  globalSetup: './e2e/global-setup.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
@@ -25,7 +24,7 @@ export default defineConfig({
     { name: 'iphone', use: { ...devices['iPhone 14'] } }
   ],
   webServer: {
-    command: `npx vite build --mode e2e && npx vite preview --mode e2e --port ${E2E_PORT} --strictPort`,
+    command: `npx tsx e2e/create-db.ts && npx vite build --mode e2e && npx vite preview --mode e2e --port ${E2E_PORT} --strictPort`,
     port: E2E_PORT,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,

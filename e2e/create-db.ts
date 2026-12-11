@@ -1,10 +1,10 @@
-// Creates a throwaway SQLite database for the E2E web server. The server is
+// Run before the E2E web server starts (see playwright.config.ts). Creates a throwaway SQLite database for the E2E web server. The server is
 // started with TURSO_DB_URL=file:... so the real Turso database is never used.
 import { createClient } from '@libsql/client';
 import { mkdirSync, rmSync } from 'node:fs';
-import { E2E_DB_FILE } from './env';
+import { E2E_DB_FILE } from './env.ts';
 
-export default async function globalSetup() {
+async function createDb() {
   mkdirSync('e2e/.tmp', { recursive: true });
   rmSync(E2E_DB_FILE, { force: true });
   const db = createClient({ url: 'file:' + E2E_DB_FILE });
@@ -31,3 +31,5 @@ export default async function globalSetup() {
   `);
   db.close();
 }
+
+await createDb();

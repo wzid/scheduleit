@@ -92,24 +92,19 @@ export async function syntheticTouchDrag(page: Page, from: Point, to: Point, ste
             button: type === 'pointermove' ? -1 : 0
           })
         );
-        if (typeof Touch !== 'undefined') {
-          const touch = new Touch({ identifier: 7, target, clientX: p.x, clientY: p.y });
-          const ttype = {
-            pointerdown: 'touchstart',
-            pointermove: 'touchmove',
-            pointerup: 'touchend'
-          }[type]!;
-          const live = type === 'pointerup' ? [] : [touch];
-          target.dispatchEvent(
-            new TouchEvent(ttype, {
-              bubbles: true,
-              cancelable: true,
-              touches: live,
-              targetTouches: live,
-              changedTouches: [touch]
-            })
-          );
-        }
+        // WebKit's Touch constructor is not exposed, so build a TouchEvent-shaped Event.
+        const ttype = {
+          pointerdown: 'touchstart',
+          pointermove: 'touchmove',
+          pointerup: 'touchend'
+        }[type]!;
+        const t = { identifier: 7, target, clientX: p.x, clientY: p.y };
+        const live = type === 'pointerup' ? [] : [t];
+        const ev = new Event(ttype, { bubbles: true, cancelable: true, composed: true });
+        Object.defineProperty(ev, 'touches', { value: live });
+        Object.defineProperty(ev, 'targetTouches', { value: live });
+        Object.defineProperty(ev, 'changedTouches', { value: [t] });
+        target.dispatchEvent(ev);
       };
       fire('pointerdown', from, 1);
       for (let i = 1; i <= steps; i++) fire('pointermove', at(i / steps), 1);
@@ -170,6 +165,14 @@ export async function selectedDays(page: Page) {
 export async function openHarness(page: Page, params: Record<string, string>) {
   await page.goto('/debug/touch?' + new URLSearchParams(params));
   await page.waitForFunction(() => '__harness' in window);
+  // Put the component at the top of the viewport: elementFromPoint (used by the
+  // components and by the browser for touch hit-testing) only sees visible pixels.
+  const section = params.component === 'days' ? '[data-day]' : '[data-testid="grid-section"]';
+  await page
+    .locator(section)
+    .first()
+    .evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.waitForTimeout(50);
 }
 
 /** Builds an expected availability string from a list of selected [day, time] cells. */
