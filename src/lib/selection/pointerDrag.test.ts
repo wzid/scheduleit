@@ -68,6 +68,22 @@ describe('createPointerDrag', () => {
     expect(log).toEqual(['start 0', 'commit']);
   });
 
+  it('ignores right / middle mouse buttons', () => {
+    const { drag, log } = setup();
+    expect(drag.down(ev({ pointerType: 'mouse', button: 2, buttons: 2 }))).toBe(false);
+    expect(drag.down(ev({ pointerType: 'mouse', button: 1, buttons: 4 }))).toBe(false);
+    expect(log).toEqual([]);
+  });
+
+  it('a mouse move with no button pressed ends the drag (release happened out of sight)', () => {
+    const { drag, log, under } = setup();
+    drag.down(ev({ pointerType: 'mouse' }));
+    under.cell = 4;
+    drag.move(ev({ pointerType: 'mouse', buttons: 0 }));
+    expect(log).toEqual(['start 0', 'commit']);
+    expect(drag.active).toBe(false);
+  });
+
   it('down outside a cell does nothing', () => {
     const { drag, log } = setup();
     expect(drag.down(ev({ target: el(null) }))).toBe(false);

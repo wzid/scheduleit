@@ -56,6 +56,7 @@
   onpointermove={dragger.move}
   onpointerup={dragger.up}
   onpointercancel={dragger.cancel}
+  onblur={() => dragger.abort(true)}
 />
 
 <!-- pan-y: a vertical swipe scrolls the page (and cancels the drag); a horizontal one selects -->

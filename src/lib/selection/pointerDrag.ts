@@ -54,6 +54,8 @@ export function createPointerDrag<C>(
     down(e: PointerLike): boolean {
       // a second finger / second pointer never starts or re-anchors a drag
       if (pointerId !== null || !e.isPrimary) return false;
+      // only the main mouse button; right-click opens a context menu that swallows mouseup
+      if (e.pointerType === 'mouse' && e.button !== 0) return false;
       const cell = target.hit(e.target as Element | null);
       if (cell === null) return false;
       e.preventDefault(); // no text selection, no compat mouse events
@@ -70,6 +72,12 @@ export function createPointerDrag<C>(
 
     move(e: PointerLike) {
       if (e.pointerId !== pointerId) return;
+      // A mouse button released where we could not see it (outside the window,
+      // in a devtools pane, under a native dialog) shows up as buttons === 0.
+      if (e.pointerType === 'mouse' && (e.buttons & 1) === 0) {
+        finish(true);
+        return;
+      }
       const cell = target.hit(elementFromPoint(e.clientX, e.clientY));
       if (cell === null || cell === last) return;
       last = cell;

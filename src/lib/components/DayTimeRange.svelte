@@ -175,6 +175,10 @@
     dragger.down(e);
   }
 
+  // leaving recording mode (Save / Cancel / Escape) mid-drag must not leave a drag armed
+  $effect(() => {
+    if (!recording) dragger.abort(false);
+  });
   // END DRAG LOGIC
 
   const parseDay = formatColumnDate;
@@ -188,7 +192,9 @@
   onpointermove={dragger.move}
   onpointerup={dragger.up}
   onpointercancel={dragger.cancel}
+  onblur={() => dragger.abort(true)}
 />
+<svelte:document onvisibilitychange={() => document.hidden && dragger.abort(true)} />
 
 <div class="flex w-full max-w-2xl flex-col items-center md:w-fit">
   <!-- Main outer loop -->
