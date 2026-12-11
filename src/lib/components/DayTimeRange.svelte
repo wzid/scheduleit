@@ -8,7 +8,14 @@
   } from '$lib/constants';
   import { shadeGradient, cn } from '$lib/utils';
   import { innerWidth } from 'svelte/reactivity/window';
-  import { formatInTimeZone } from 'date-fns-tz';
+  import {
+    buildEventGrid,
+    formatColumnDate,
+    formatTime,
+    parseDayAsDate,
+    slotLabel
+  } from '$lib/time/eventGrid';
+  import { applyRectDrag, beginRectDrag, type RectDrag } from '$lib/selection/rectangle';
   import CheckIcon from '@lucide/svelte/icons/check';
   import XIcon from '@lucide/svelte/icons/x';
 
@@ -31,73 +38,18 @@
   // Get the user's local timezone
   const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-  // Calculate timezone offset in hours
-  function calculateTimezoneOffset(sourceTimezone: string, targetTimezone: string): number {
-    if (sourceTimezone === targetTimezone) {
-      return 0;
-    }
-    // Create a reference date at noon to avoid DST issues
-    const now = new Date();
-    const referenceDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
+  const eventGrid = buildEventGrid({
+    startTime,
+    endTime,
+    timeline,
+    eventTimeZone: timeZone,
+    viewerTimeZone: localTimeZone
+  });
 
-    // Format the date in both timezones and extract the hour
-    const sourceHour = parseInt(formatInTimeZone(referenceDate, sourceTimezone, 'H'));
-    const targetHour = parseInt(formatInTimeZone(referenceDate, targetTimezone, 'H'));
-
-    // Calculate difference
-    return targetHour - sourceHour;
-  }
-
-  // Get timezone offset between event timezone and local timezone
-  const timezoneOffset = calculateTimezoneOffset(timeZone, localTimeZone);
-
-  // Adjust start and end times based on timezone difference
-  const adjustedStartTime = (startTime + timezoneOffset + 24) % 24;
-  const adjustedEndTime = (endTime + timezoneOffset + 24) % 24;
-
-  // Handle day shift for timezone differences
-  // If going east (positive offset) AND crossing midnight, add a day
-  // If going west (negative offset) AND crossing midnight, subtract a day
-  const dayShift = (() => {
-    // No day shift needed within the same timezone
-    if (timezoneOffset === 0) return 0;
-
-    // Check start time crossing day boundary
-    if (timezoneOffset > 0) {
-      // Moving east (e.g., NY to London)
-      return startTime + timezoneOffset >= 24 ? 1 : 0;
-    } else {
-      // Moving west (e.g., London to NY)
-      return startTime + timezoneOffset < 0 ? -1 : 0;
-    }
-  })();
-
-  const isDaysTimeline = timeline.type === 'days';
-  let days = isDaysTimeline ? timeline.days : timeline.dates;
-
-  // Shift days if needed for timezone adjustment (only for day-based events)
-  if (isDaysTimeline && dayShift !== 0) {
-    const dayAbbreviations = ['M', 'T', 'W', 'Th', 'F', 'Sa', 'Su'] as DayAbbreviation[];
-
-    // Adjust each day based on the day shift
-    days = days.map((day) => {
-      const currentIndex = dayAbbreviations.indexOf(day as DayAbbreviation);
-      const newIndex = (currentIndex + dayShift + 7) % 7; // Add 7 to handle negative shifts
-      return dayAbbreviations[newIndex];
-    });
-  } else if (!isDaysTimeline && dayShift !== 0) {
-    // For date-based timelines, adjust the actual dates
-    days = days.map((dateStr) => {
-      const date = new Date(dateStr);
-      date.setDate(date.getDate() + dayShift);
-      return date.toISOString().split('T')[0]; // Format as YYYY-MM-DD
-    });
-  }
-
-  const numberOfTimeSlots =
-    (adjustedEndTime > adjustedStartTime
-      ? adjustedEndTime - adjustedStartTime
-      : adjustedEndTime + 24 - adjustedStartTime) * 4; // 4 slots per hour (15 min intervals)
+  const isDaysTimeline = eventGrid.isDaysTimeline;
+  let days = eventGrid.columns;
+  const timeSlots = eventGrid.timeSlots;
+  const numberOfTimeSlots = timeSlots.length;
 
   // if the window width is less than 768px, we want to return 4
   // otherwise, we want to return 7
@@ -146,36 +98,7 @@
     }
   });
 
-  // Convert 24h time to display format (12h with am/pm)
-  function formatTime(time: string): string {
-    if (time === '24:00') {
-      time = '23:59';
-    }
-    const [hour, minute] = time.split(':').map(Number);
-    const period = hour >= 12 ? 'PM' : 'AM';
-    const displayHour = hour % 12 === 0 ? 12 : hour % 12;
-    return `${displayHour}:${minute.toString().padStart(2, '0')} ${period}`;
-  }
-
-  const endTimeHour = adjustedEndTime === 0 ? '24:00' : `${adjustedEndTime}:00`;
-
-  // Generate time slots between start and end time
-  function generateTimeSlots(start: number, end: number): string[] {
-    const slots = [];
-    // Ensure we handle the case where end time is before start time (crossing midnight)
-    const hours = end > start ? end - start : end + 24 - start;
-
-    for (let i = 0; i < hours; i++) {
-      const hour = (start + i) % 24;
-      for (let quarter = 0; quarter < 4; quarter++) {
-        const minutes = quarter * 15;
-        slots.push(`${hour}:${minutes.toString().padStart(2, '0')}`);
-      }
-    }
-    return slots;
-  }
-
-  const timeSlots = generateTimeSlots(adjustedStartTime, adjustedEndTime);
+  const endTimeHour = eventGrid.endLabel;
 
   // Check if a time slot is selected
   function isSlotSelected(dayIndex: number, timeIndex: number): boolean {
@@ -213,10 +136,9 @@
 
   // START DRAG LOGIC
   let dragging = false;
-  let dragAction = false;
   let dragStartDayIndex = -1;
   let dragStartTimeIndex = -1;
-  let dragStartSnapshot: boolean[][] = [];
+  let drag: RectDrag | null = null;
 
   function handleDragStart(e: Event, dayIndex: number, timeIndex: number) {
     if (!recording) {
@@ -229,46 +151,17 @@
     dragStartDayIndex = dayIndex;
     dragStartTimeIndex = timeIndex;
 
-    // save snapshot of current grid state
-    dragStartSnapshot = get(selectedSlots).map((row) => [...row]);
-
     // if starting on a selected slot, then remove (false). otherwise, add (true)
-    dragAction = $selectedSlots[dayIndex][timeIndex] ? false : true;
-
-    // Immediately update the starting cell
-    selectedSlots.update((slots) => {
-      const newSlots = [...slots];
-
-      newSlots[dayIndex] = [...newSlots[dayIndex]];
-      newSlots[dayIndex][timeIndex] = dragAction;
-
-      return newSlots;
-    });
+    const started = beginRectDrag(get(selectedSlots), dayIndex, timeIndex);
+    drag = started.drag;
+    selectedSlots.set(started.grid);
   }
 
   function handleDragOver(dayIndex: number, timeIndex: number) {
-    if (!dragging || dragStartDayIndex === -1 || dragStartTimeIndex === -1) {
+    if (!dragging || !drag || dragStartDayIndex === -1 || dragStartTimeIndex === -1) {
       return;
     }
-
-    const minDay = Math.min(dragStartDayIndex, dayIndex);
-    const maxDay = Math.max(dragStartDayIndex, dayIndex);
-
-    const minTime = Math.min(dragStartTimeIndex, timeIndex);
-    const maxTime = Math.max(dragStartTimeIndex, timeIndex);
-
-    selectedSlots.set(
-      dragStartSnapshot
-        .map((row) => [...row])
-        .map((row, day) => {
-          if (day >= minDay && day <= maxDay) {
-            for (let time = minTime; time <= maxTime; time++) {
-              row[time] = dragAction;
-            }
-          }
-          return row;
-        })
-    );
+    selectedSlots.set(applyRectDrag(drag, dayIndex, timeIndex));
   }
 
   function handleTouchMove(e: TouchEvent) {
@@ -308,38 +201,16 @@
     if (!dragging) {
       return;
     }
-    dragging = dragAction = false;
+    dragging = false;
     dragStartDayIndex = dragStartTimeIndex = -1;
-    dragStartSnapshot = [];
+    drag = null;
   }
   // END DRAG LOGIC
 
-  function convertTo12HourFormat(time: string): string {
-    const [hour, minute] = time.split(':').map(Number);
-    const period = hour >= 12 ? 'PM' : 'AM';
-    const displayHour = hour % 12 === 0 ? 12 : hour % 12;
-    return `${displayHour}:${minute.toString().padStart(2, '0')} ${period}`;
-  }
-
-  function parseDay(dateString: string): string {
-    const [year, month, day] = dateString.split('-').map(Number);
-    const date = new Date(year, month - 1, day); // month is 0-indexed
-    const formatted = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    return formatted;
-  }
-
-  function parseDayAsDate(dateString: string): Date {
-    const [year, month, day] = dateString.split('-').map(Number);
-    return new Date(year, month - 1, day); // month is 0-indexed
-  }
+  const parseDay = formatColumnDate;
 
   function getDateAndTimeString(dayIndex: number, timeIndex: number): string {
-    const time = convertTo12HourFormat(timeSlots[timeIndex]);
-    if (isDaysTimeline) {
-      return `${DAYS_OF_THE_WEEK[days[dayIndex] as DayAbbreviation]} ${time}`;
-    }
-
-    return `${parseDay(days[dayIndex])} ${time}`;
+    return slotLabel(eventGrid, dayIndex, timeIndex, DAYS_OF_THE_WEEK);
   }
 </script>
 
@@ -429,10 +300,21 @@
                       handleTouchStart(e, getDayIndex(chunkIndex, dayIndex), timeIndex)}
                   ></div>
                 {:else}
-                  {@const slotBackgroundColor = getShade(getDayIndex(chunkIndex, dayIndex), timeIndex)}
-                  {@const slotDateTimeString = getDateAndTimeString(getDayIndex(chunkIndex, dayIndex), timeIndex)}
-                  {@const slotAvailableUsers = getUsersForSlot(getDayIndex(chunkIndex, dayIndex), timeIndex)}
-                  {@const slotUnavailableUsers = users.filter((u) => !slotAvailableUsers.includes(u))}
+                  {@const slotBackgroundColor = getShade(
+                    getDayIndex(chunkIndex, dayIndex),
+                    timeIndex
+                  )}
+                  {@const slotDateTimeString = getDateAndTimeString(
+                    getDayIndex(chunkIndex, dayIndex),
+                    timeIndex
+                  )}
+                  {@const slotAvailableUsers = getUsersForSlot(
+                    getDayIndex(chunkIndex, dayIndex),
+                    timeIndex
+                  )}
+                  {@const slotUnavailableUsers = users.filter(
+                    (u) => !slotAvailableUsers.includes(u)
+                  )}
 
                   <!-- svelte-ignore a11y_no_static_element_interactions -->
                   <!-- svelte-ignore a11y_mouse_events_have_key_events -->
