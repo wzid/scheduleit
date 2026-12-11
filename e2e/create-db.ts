@@ -9,6 +9,7 @@ async function createDb() {
   rmSync(E2E_DB_FILE, { force: true });
   const db = createClient({ url: 'file:' + E2E_DB_FILE });
   await db.executeMultiple(`
+    PRAGMA journal_mode = WAL;
     CREATE TABLE events (
       id text PRIMARY KEY NOT NULL,
       name text NOT NULL,

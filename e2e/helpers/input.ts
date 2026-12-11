@@ -8,6 +8,18 @@ export async function centerOf(locator: Locator): Promise<Point> {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
+/** Center of an element once it has stopped moving (transitions, layout shifts). */
+export async function stableCenter(locator: Locator): Promise<Point> {
+  let prev = await centerOf(locator);
+  for (let i = 0; i < 40; i++) {
+    await locator.page().waitForTimeout(50);
+    const next = await centerOf(locator);
+    if (next.x === prev.x && next.y === prev.y) return next;
+    prev = next;
+  }
+  throw new Error('element never stopped moving: ' + locator);
+}
+
 export const cell = (page: Page, day: number, time: number) =>
   page.locator(`[data-day-index="${day}"][data-time-index="${time}"]`).first();
 
