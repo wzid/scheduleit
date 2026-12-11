@@ -1,0 +1,33 @@
+# Bug 3 unit tests (from HEAD) run on b8f7bf2 = ORIGINAL time zone logic
+
+ ✓ src/lib/time/eventGrid.test.ts (9 tests) 10ms
+   × slots map to the right wall-clock time and date for the viewer > DST: event date is in daylight time but "today" is not (Chicago event, UTC viewer) 22ms
+   × slots map to the right wall-clock time and date for the viewer > half-hour zone: Asia/Kolkata viewer (+5:30) 5ms
+   × slots map to the right wall-clock time and date for the viewer > half-hour zone: America/St_Johns viewer (-3:30) 4ms
+   × slots map to the right wall-clock time and date for the viewer > offset wraps past 12h: Chicago event seen from Auckland is the NEXT day 10ms
+   × slots map to the right wall-clock time and date for the viewer > only the end of the window crosses midnight for the viewer (UTC 12-20 seen from Tokyo) 6ms
+   × slots map to the right wall-clock time and date for the viewer > day shift across the viewer's own DST change (Honolulu event, Chicago viewer, 2027-03-14) 2ms
+   × slots map to the right wall-clock time and date for the viewer > fall back: 2027-11-07 Chicago viewer of a Tokyo event 4ms
+   × slots map to the right wall-clock time and date for the viewer > year end: Dec 31 Auckland event seen from Chicago 5ms
+   × slots map to the right wall-clock time and date for the viewer > days-of-week event: Chicago Monday seen from Auckland is Tuesday 7ms
+   ✓ slots map to the right wall-clock time and date for the viewer > when the viewer is in the event zone nothing moves 20ms
+   × slots map to the right wall-clock time and date for the viewer > column headers show the viewer-local date of each column 4ms
+   × slots map to the right wall-clock time and date for the viewer > row labels are the viewer wall-clock times when they are the same for every column 2ms
+   × shiftColumns moves dates by whole calendar days in any viewer zone > matches Temporal PlainDate.add for every date in 2026-2028 (property) 8ms
+Counterexample: ["America/Chicago",new Date("2028-03-12T00:00:00.000Z"),1]
+   × properties against the answer key > every slot label matches Temporal for any event zone, viewer zone, date and window 17ms
+Counterexample: [{"eventTz":"America/St_Johns","viewerTz":"America/Chicago","start":0,"len":1,"date":new Date("2026-12-01T00:00:00.000Z"),"nDates":1,"now":new Date("2026-12-01T00:00:00.000Z")}]
+   × properties against the answer key > a slot is the same UTC instant whatever the viewer zone 33ms
+Counterexample: [{"eventTz":"America/Chicago","viewerTz":"Asia/Kolkata","start":0,"len":1,"date":new Date("2026-12-01T00:00:00.000Z"),"nDates":1,"now":new Date("2026-12-01T00:00:00.000Z")},"America/Chicago"]
+   × purity > the grid depends only on its explicit zones, never on the process zone 5ms
+Counterexample: ["Asia/Kolkata","America/Chicago","America/St_Johns",new Date("2026-12-01T00:00:00.000Z")]
+   × browser in Auckland at Sat Dec 12 4 PM (= Fri Dec 11 in Chicago) > creating a Chicago event: Dec 11 is still today there 39ms
+   × browser in Chicago at Fri Dec 11 9 PM (= Sat Dec 12 in Auckland) > creating an Auckland event: Dec 11 is already over there 40ms
+   ✓ browser in Chicago at Fri Dec 11 9 PM (= Sat Dec 12 in Auckland) > creating a Chicago event: yesterday disabled, today enabled 7ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯
+Counterexample: ["America/Chicago",new Date("2028-03-12T00:00:00.000Z"),1]
+Counterexample: [{"eventTz":"America/St_Johns","viewerTz":"America/Chicago","start":0,"len":1,"date":new Date("2026-12-01T00:00:00.000Z"),"nDates":1,"now":new Date("2026-12-01T00:00:00.000Z")}]
+Counterexample: [{"eventTz":"America/Chicago","viewerTz":"Asia/Kolkata","start":0,"len":1,"date":new Date("2026-12-01T00:00:00.000Z"),"nDates":1,"now":new Date("2026-12-01T00:00:00.000Z")},"America/Chicago"]
+Counterexample: ["Asia/Kolkata","America/Chicago","America/St_Johns",new Date("2026-12-01T00:00:00.000Z")]
+ Test Files  3 failed | 1 passed (4)
+      Tests  17 failed | 11 passed (28)

@@ -1,0 +1,33 @@
+  ✓   2 [pixel] › e2e/touch.spec.ts:38:3 › event grid (DayTimeRange) on a phone › drag down a column selects the range (1.3s)
+  ✘   1 [pixel] › e2e/touch.spec.ts:32:3 › event grid (DayTimeRange) on a phone › tap selects exactly one slot (1.3s)
+  ✓   3 [pixel] › e2e/touch.spec.ts:70:3 › event grid (DayTimeRange) on a phone › the page does not scroll while dragging on the grid (1.4s)
+  ✓   5 [pixel] › e2e/touch.spec.ts:84:3 › event grid (DayTimeRange) on a phone › swiping on the time labels scrolls the page and selects nothing (1.5s)
+  ✓   4 [pixel] › e2e/touch.spec.ts:49:3 › event grid (DayTimeRange) on a phone › diagonal drag selects a rectangle, then dragging from a selected slot deselects (2.0s)
+  ✘   6 [pixel] › e2e/touch.spec.ts:97:3 › event grid (DayTimeRange) on a phone › a second finger is ignored (1.0s)
+  ✘   9 [pixel] › e2e/touch.spec.ts:116:3 › day-of-week boxes (DaySelector) on a phone › drag from Su to W selects four days (918ms)
+  ✓   7 [pixel] › e2e/touch.spec.ts:127:3 › day-of-week boxes (DaySelector) on a phone › tap toggles one day (1.3s)
+  ✘   8 [pixel] › e2e/touch.spec.ts:135:3 › day-of-week boxes (DaySelector) on a phone › scrolling the page with a finger that starts on a day does not toggle it (1.3s)
+  -  13 [iphone] › e2e/touch.spec.ts:70:3 › event grid (DayTimeRange) on a phone › the page does not scroll while dragging on the grid
+  ✓  11 [iphone] › e2e/touch.spec.ts:38:3 › event grid (DayTimeRange) on a phone › drag down a column selects the range (922ms)
+  -  14 [iphone] › e2e/touch.spec.ts:84:3 › event grid (DayTimeRange) on a phone › swiping on the time labels scrolls the page and selects nothing
+  -  15 [iphone] › e2e/touch.spec.ts:97:3 › event grid (DayTimeRange) on a phone › a second finger is ignored
+  -  18 [iphone] › e2e/touch.spec.ts:135:3 › day-of-week boxes (DaySelector) on a phone › scrolling the page with a finger that starts on a day does not toggle it
+  ✘  10 [iphone] › e2e/touch.spec.ts:32:3 › event grid (DayTimeRange) on a phone › tap selects exactly one slot (1.7s)
+  ✓  12 [iphone] › e2e/touch.spec.ts:49:3 › event grid (DayTimeRange) on a phone › diagonal drag selects a rectangle, then dragging from a selected slot deselects (994ms)
+  ✘  16 [iphone] › e2e/touch.spec.ts:116:3 › day-of-week boxes (DaySelector) on a phone › drag from Su to W selects four days (841ms)
+  ✓  17 [iphone] › e2e/touch.spec.ts:127:3 › day-of-week boxes (DaySelector) on a phone › tap toggles one day (1.6s)
+    Expected: "00000000,00100000,00000000"
+    Received: "00000000,00000000,00000000"
+    Expected: "01111000,00000000,00000000"
+    Received: "01001110,00001110,00001110"
+    Expected: "Su,M,T,W"
+    Received: "Su"
+    Expected: ""
+    Received: "M"
+    Expected: "00000000,00100000,00000000"
+    Received: "00000000,00000000,00000000"
+    Expected: "Su,M,T,W"
+    Received: "Su"
+  6 failed
+  4 skipped
+  8 passed (10.9s)
