@@ -212,7 +212,7 @@
               <p class="text-xs leading-none">
                 {!isDaysTimeline ? DAY_ABBREVIATIONS[parseDayAsDate(day).getDay()] : ''}
               </p>
-              <p>
+              <p data-testid="column-label">
                 {isDaysTimeline ? day : parseDay(day as string)}
               </p>
             </div>
@@ -291,6 +291,7 @@
                   <!-- svelte-ignore a11y_mouse_events_have_key_events -->
                   <div
                     style="background-color: {slotBackgroundColor}"
+                    data-slot="{getDayIndex(chunkIndex, dayIndex)},{timeIndex}"
                     class={cn(
                       'group relative h-2.5 w-20 text-xs transition-colors hover:bg-opacity-75',
                       timeIndex != 0 &&
@@ -309,7 +310,9 @@
                         class="grid w-max max-w-52 select-none gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800/65 px-2 py-1 text-sm text-zinc-300 shadow-lg backdrop-blur-sm"
                       >
                         <div>
-                          <p class="font-semibold text-white">{slotDateTimeString}</p>
+                          <p class="font-semibold text-white" data-testid="slot-label">
+                            {slotDateTimeString}
+                          </p>
                           <p>{slotAvailableUsers.length}/{users.length} available</p>
                         </div>
                         {#if slotAvailableUsers.length > 0}
