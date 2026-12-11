@@ -25,10 +25,8 @@ export interface OracleSlot {
 /** Wall-clock time in the event's zone for slot `slot` on `date`, or null if it doesn't exist / is ambiguous (DST). */
 export function eventSlotZdt(date: string, startHour: number, slot: number, eventTz: string) {
   const minutes = startHour * 60 + slot * 15;
-  const pdt = Temporal.PlainDate.from(date).toPlainDateTime({
-    hour: Math.floor(minutes / 60),
-    minute: minutes % 60
-  });
+  // add (not set) so windows past midnight roll over to the next day
+  const pdt = Temporal.PlainDate.from(date).toPlainDateTime({ hour: 0 }).add({ minutes });
   try {
     const earlier = pdt.toZonedDateTime(eventTz, { disambiguation: 'earlier' });
     const later = pdt.toZonedDateTime(eventTz, { disambiguation: 'later' });
