@@ -127,3 +127,45 @@ test.describe('day boxes with a mouse', () => {
     expect(await selectedDays(page)).toBe('M,Th,F');
   });
 });
+
+test.describe('keyboard', () => {
+  test('grid: arrows move, Space/Enter toggle', async ({ page }) => {
+    await openHarness(page, GRID);
+    await cell(page, 0, 0).focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Space');
+    await page.keyboard.press('Space'); // toggled back off
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Space');
+    expect(await availability(page)).toBe(
+      expectedAvailability(3, SLOTS, [
+        [0, 0],
+        [0, 2],
+        [2, 1]
+      ])
+    );
+    await expect(cell(page, 2, 1)).toBeFocused();
+    await expect(cell(page, 2, 1)).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('grid: only one cell is in the tab order', async ({ page }) => {
+    await openHarness(page, GRID);
+    await expect(page.locator('[data-day-index][tabindex="0"]')).toHaveCount(1);
+  });
+
+  test('day boxes: Space and Enter toggle the focused day', async ({ page }) => {
+    await openHarness(page, { component: 'days' });
+    await dayButton(page, 'M').focus();
+    await page.keyboard.press('Space');
+    // (not Tab: Safari skips buttons on Tab unless the user enables it)
+    await dayButton(page, 'T').focus();
+    await page.keyboard.press('Enter');
+    expect(await selectedDays(page)).toBe('M,T');
+    await expect(dayButton(page, 'T')).toHaveAttribute('aria-pressed', 'true');
+  });
+});

@@ -176,6 +176,55 @@
   });
   // END DRAG LOGIC
 
+  // KEYBOARD: one focusable cell (roving tabindex); arrows move, Space/Enter toggles
+  let focusDay = $state(0);
+  let focusTime = $state(0);
+
+  function toggleSlot(day: number, time: number) {
+    selectedSlots.update((slots) => {
+      const next = slots.map((row) => [...row]);
+      next[day][time] = !next[day][time];
+      return next;
+    });
+  }
+
+  function handleGridKeydown(e: KeyboardEvent) {
+    if (!recording) return;
+    const cellEl = (e.target as Element).closest?.('[data-day-index]');
+    if (!cellEl) return;
+    let day = Number(cellEl.getAttribute('data-day-index'));
+    let time = Number(cellEl.getAttribute('data-time-index'));
+    switch (e.key) {
+      case 'ArrowUp':
+        time = Math.max(0, time - 1);
+        break;
+      case 'ArrowDown':
+        time = Math.min(numberOfTimeSlots - 1, time + 1);
+        break;
+      case 'ArrowLeft':
+        day = Math.max(0, day - 1);
+        break;
+      case 'ArrowRight':
+        day = Math.min(days.length - 1, day + 1);
+        break;
+      case ' ':
+      case 'Enter':
+        e.preventDefault();
+        toggleSlot(day, time);
+        return;
+      default:
+        return;
+    }
+    e.preventDefault();
+    focusDay = day;
+    focusTime = time;
+    (
+      document.querySelector(
+        `[data-day-index="${day}"][data-time-index="${time}"]`
+      ) as HTMLElement | null
+    )?.focus();
+  }
+
   const parseDay = formatColumnDate;
 
   function getDateAndTimeString(dayIndex: number, timeIndex: number): string {
@@ -256,7 +305,12 @@
           <div
             class={cn('grid gap-x-[1px]', recording && 'touch-none select-none')}
             data-testid="slot-grid"
+            role={recording ? 'group' : undefined}
+            aria-label={recording
+              ? 'Your availability: arrow keys to move, space to toggle'
+              : undefined}
             onpointerdown={handlePointerDown}
+            onkeydown={handleGridKeydown}
             oncontextmenu={(e) => recording && e.preventDefault()}
             style="grid-template-columns: repeat({chunk.length}, minmax(0, 1fr)); grid-template-rows: repeat({timeSlots.length}, minmax(0, 1fr));"
           >
@@ -268,7 +322,7 @@
                       isSlotSelected(getDayIndex(chunkIndex, dayIndex), timeIndex)
                         ? 'bg-peach-400'
                         : 'bg-zinc-700/70',
-                      'h-2.5 w-20 text-xs',
+                      'h-2.5 w-20 text-xs focus-visible:relative focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white',
                       timeIndex != 0 &&
                         (timeIndex % 4 == 0
                           ? 'border-t border-zinc-600'
@@ -278,6 +332,17 @@
                     )}
                     data-day-index={getDayIndex(chunkIndex, dayIndex)}
                     data-time-index={timeIndex}
+                    role="checkbox"
+                    aria-checked={isSlotSelected(getDayIndex(chunkIndex, dayIndex), timeIndex)}
+                    aria-label={getDateAndTimeString(getDayIndex(chunkIndex, dayIndex), timeIndex)}
+                    tabindex={getDayIndex(chunkIndex, dayIndex) === focusDay &&
+                    timeIndex === focusTime
+                      ? 0
+                      : -1}
+                    onfocus={() => {
+                      focusDay = getDayIndex(chunkIndex, dayIndex);
+                      focusTime = timeIndex;
+                    }}
                   ></div>
                 {:else}
                   {@const slotBackgroundColor = getShade(
