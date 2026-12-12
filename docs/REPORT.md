@@ -82,6 +82,35 @@ code unchanged.
 - CI: `.github/workflows/test.yml`.
 - The "Shown in your time zone" note moved into the grid component, so it can name the zone actually shown.
 
+## Round 2: bugs found by testing the components together
+
+`e2e/interactions.spec.ts` drives the real pages (create, open, record, save) on desktop Chromium, Firefox and WebKit, plus the Pixel and iPhone profiles. Every bug below had a failing test first: see `evidence/round2-e2e-original.txt`.
+
+**Losing people's input**
+
+- **Selections vanished.** Adding your name makes the page refetch its data. If that was slow, the refetch overwrote what you had just selected. The grid now loads a person's saved slots only when editing starts.
+- **Failed saves were silent.** Offline, rate-limited or server errors showed nothing. The page now says "Not saved", keeps the selection, and lets you retry.
+- **Today could not be picked in the evening.** Once it is past midnight UTC (6 PM in Chicago in winter), the server's HTML marked today as past. Svelte keeps such attributes when it takes the HTML over, and the calendar ignored clicks on that day.
+
+**Phones**
+
+- A drag that drifted into the next 3-day block changed the selection in the first one.
+- Slots below the screen could not be reached in one drag. Holding near the top or bottom edge now scrolls.
+- Diagonal drags on the time slider were taken over by page scrolling (Melt sets an inline `touch-action: pan-y`).
+- Long event names made the page wider than the screen, and so did the server's HTML before JavaScript loaded.
+
+**Controls**
+
+- Buttons acted on `mouseup`, so Enter and Space did nothing and right-click triggered them.
+- The date type dropdown trapped Tab and ignored Space.
+- The optional password was shown in plain text. A password typed with a trailing space could not log in again.
+- Submitting with no dates or days showed no error.
+
+**Server**
+
+- Before JavaScript loaded, the page called UTC "your time zone". It now uses the zone Vercel detects for the visitor, or else the event's own.
+- It accepted hours like 25 and 250, unknown time zones (which made the event page return a 500), impossible dates, and availability that does not match the event. `src/lib/schemas.ts` now rejects these.
+
 ## Not verified without a real device
 
 - **iOS Safari gesture handling.** Not tested on a real device: `touch-action: none` on the cells, whether compat mouse events follow a tap, long-press callout, and the edge back-swipe. The `iphone` project uses a real tap, but its drags are **synthetic events (weaker evidence)**, and Playwright's WebKit isn't iOS. See `DEVICE-CHECKLIST.md`.
@@ -90,6 +119,6 @@ code unchanged.
 
 ## Follow-ups (not done)
 
-- Validate `startTime ≤ 23`, `endTime ≤ 24` in the create-event schema. Today any positive integer is accepted.
 - Decide whether DST-spanning events should show per-column times instead of the event-zone fallback.
-- `svelte-check` has 2 errors in `Select.svelte` that were already there, so CI doesn't run `check` yet.
+- Two old events still have `end_time` 25 and 250. New ones can't be created; the old rows were left alone.
+- Logging back in uses the browser's `prompt()`, which shows the password as it is typed.
