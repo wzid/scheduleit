@@ -11,10 +11,12 @@ export async function centerOf(locator: Locator): Promise<Point> {
 /** Center of an element once it has stopped moving (transitions, layout shifts). */
 export async function stableCenter(locator: Locator): Promise<Point> {
   let prev = await centerOf(locator);
-  for (let i = 0; i < 40; i++) {
+  let same = 0; // several in a row: a panel that slides down and back passes a spot twice
+  for (let i = 0; i < 60; i++) {
     await locator.page().waitForTimeout(50);
     const next = await centerOf(locator);
-    if (next.x === prev.x && next.y === prev.y) return next;
+    same = next.x === prev.x && next.y === prev.y ? same + 1 : 0;
+    if (same === 4) return next;
     prev = next;
   }
   throw new Error('element never stopped moving: ' + locator);

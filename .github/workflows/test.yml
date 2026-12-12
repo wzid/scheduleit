@@ -31,6 +31,7 @@ jobs:
           node-version: 22
       - run: bun install --frozen-lockfile
       - run: npx svelte-kit sync
+      - run: npx svelte-check
       - run: npx vitest run
 
   e2e:

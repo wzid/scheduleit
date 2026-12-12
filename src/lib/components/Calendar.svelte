@@ -1,6 +1,7 @@
 <script lang="ts">
   import { createCalendar, melt, type CreateCalendarProps } from '@melt-ui/svelte';
   import { getLocalTimeZone, today, type DateValue } from '@internationalized/date';
+  import { onMount } from 'svelte';
   import { cn } from '$lib/utils';
   import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
@@ -28,6 +29,14 @@
     isDateDisabled: (date) => isPast(date, timeZone)
   });
 
+  // Draw the calendar again once running in the browser. The server's HTML marks past days using
+  // the server's clock (already tomorrow during American evenings), and Svelte does not remove
+  // attributes such as data-disabled when it takes that HTML over.
+  let mounted = $state(false);
+  onMount(() => {
+    mounted = true;
+  });
+
   // re-evaluate when the user picks a different event time zone
   $effect(() => {
     const tz = timeZone;
@@ -35,52 +44,54 @@
   });
 </script>
 
-<div use:melt={$calendar} class={cn(className)}>
-  <header>
-    <button use:melt={$prevButton} type="button">
-      <ChevronLeftIcon size={24} />
-    </button>
-    <div use:melt={$heading}>
-      {$headingValue}
-    </div>
-    <button use:melt={$nextButton} type="button">
-      <ChevronRightIcon size={24} />
-    </button>
-  </header>
-  <div>
-    {#each $months as month}
-      <table use:melt={$grid}>
-        <thead aria-hidden="true">
-          <tr>
-            {#each $weekdays as day}
-              <th>
-                <div>
-                  {day}
-                </div>
-              </th>
-            {/each}
-          </tr>
-        </thead>
-        <tbody>
-          {#each month.weeks as weekDates}
+{#key mounted}
+  <div use:melt={$calendar} class={cn(className)}>
+    <header>
+      <button use:melt={$prevButton} type="button">
+        <ChevronLeftIcon size={24} />
+      </button>
+      <div use:melt={$heading}>
+        {$headingValue}
+      </div>
+      <button use:melt={$nextButton} type="button">
+        <ChevronRightIcon size={24} />
+      </button>
+    </header>
+    <div>
+      {#each $months as month}
+        <table use:melt={$grid}>
+          <thead aria-hidden="true">
             <tr>
-              {#each weekDates as date}
-                <td
-                  role="gridcell"
-                  aria-disabled={$isDateDisabled(date) || $isDateUnavailable(date)}
-                >
-                  <div use:melt={$cell(date, month.value)}>
-                    {date.day}
+              {#each $weekdays as day}
+                <th>
+                  <div>
+                    {day}
                   </div>
-                </td>
+                </th>
               {/each}
             </tr>
-          {/each}
-        </tbody>
-      </table>
-    {/each}
+          </thead>
+          <tbody>
+            {#each month.weeks as weekDates}
+              <tr>
+                {#each weekDates as date}
+                  <td
+                    role="gridcell"
+                    aria-disabled={$isDateDisabled(date) || $isDateUnavailable(date)}
+                  >
+                    <div use:melt={$cell(date, month.value)}>
+                      {date.day}
+                    </div>
+                  </td>
+                {/each}
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      {/each}
+    </div>
   </div>
-</div>
+{/key}
 
 <style lang="postcss">
   [data-melt-calendar] {

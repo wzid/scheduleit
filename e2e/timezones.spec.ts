@@ -137,4 +137,18 @@ test.describe('create page calendar', () => {
       page.locator('[data-melt-calendar-cell][data-value="2026-12-12"]')
     ).not.toHaveAttribute('data-disabled', /.*/);
   });
+
+  test('today is selectable when it is already tomorrow on the server', async ({ page }) => {
+    // Every evening in America the server (UTC) is a day ahead. Put the browser a day behind.
+    const now = new Date(Date.now() - 24 * 3600 * 1000);
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(now);
+    await page.clock.setFixedTime(now);
+    await page.goto('/');
+    const cells = page.locator('[data-melt-calendar-cell]:not([data-outside-month])');
+    await expect(cells.and(page.locator('[data-today]'))).toHaveAttribute('data-value', today);
+    await expect(cells.and(page.locator(`[data-value="${today}"]`))).not.toHaveAttribute(
+      'data-disabled',
+      /.*/
+    );
+  });
 });

@@ -92,3 +92,18 @@ interactions.spec.ts against the code before the round-2 fixes
 ✘ [pixel] › e2e/interactions.spec.ts:248:5 › layout on small screens › before JavaScript loads › the server uses the zone Vercel detected for the visitor
 ✘ [pixel] › e2e/interactions.spec.ts:29:3 › recording availability › a background data refresh does not wipe what was just selected
 ✘ [pixel] › e2e/interactions.spec.ts:49:3 › recording availability › a failed save says so, keeps the selection, and can be retried
+  ✘  1 [desktop-chromium] › e2e/timezones.spec.ts:141:3 › create page calendar › today is selectable when it is already tomorrow on the server (1.0s)
+  ✘  6 [desktop-webkit] › e2e/timezones.spec.ts:141:3 › create page calendar › today is selectable when it is already tomorrow on the server (755ms)
+  ✘  3 [desktop-firefox] › e2e/timezones.spec.ts:141:3 › create page calendar › today is selectable when it is already tomorrow on the server (1.8s)
+  ✘  5 [desktop-webkit] › e2e/timezones.spec.ts:125:3 › create page calendar › past dates are judged in the event time zone, not the browser zone (6.0s)
+  ✘  4 [desktop-chromium] › e2e/timezones.spec.ts:125:3 › create page calendar › past dates are judged in the event time zone, not the browser zone (6.0s)
+  ✘  2 [desktop-firefox] › e2e/timezones.spec.ts:125:3 › create page calendar › past dates are judged in the event time zone, not the browser zone (6.8s)
+    Expected pattern: not /.*/
+    Received string: ""
+    Expected: "2026-12-10"
+    Expected pattern: not /.*/
+    Received string: ""
+    Expected: "2026-12-10"
+    Expected pattern: not /.*/
+    Received string: ""
+    Expected: "2026-12-10"
