@@ -5,7 +5,7 @@
   import PencilIcon from '@lucide/svelte/icons/pencil';
   import { flushSync, tick } from 'svelte';
   import { fly, fade, slide } from 'svelte/transition';
-  import { cn, shadeGradient } from '$lib/utils';
+  import { shadeGradient } from '$lib/utils';
   import { keyboardClosed } from '$lib/keyboard';
   import type { User } from '$lib/constants';
   import DayTimeRange from '$lib/components/DayTimeRange.svelte';
@@ -350,7 +350,7 @@
                 <Button
                   onClick={() => edit(user)}
                   variant="secondary"
-                  className="whitespace-normal"
+                  className="!whitespace-normal"
                 >
                   {user.availability ? 'Edit' : 'Add'}
                   {user.name}'s times
@@ -419,12 +419,12 @@
         <div class="flex min-w-0">
           {#each shades as shade}
             <div
-              class={cn(
+              class={[
                 'h-6 w-6 min-w-0 border border-white/20',
                 shades.length == 1
                   ? 'rounded-md'
                   : 'border-x-0 border-r-0 first:rounded-l-md first:border-l last:rounded-r-md last:border-l-0 last:border-r'
-              )}
+              ]}
               style="background: {shade}"
             ></div>
           {/each}

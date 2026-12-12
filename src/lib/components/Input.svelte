@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { cn } from '$lib/utils';
-
   interface Props {
     title?: string | undefined;
     placeholder: string;
@@ -30,7 +28,7 @@
   };
 </script>
 
-<div class={cn('flex flex-col', className)}>
+<div class={['flex flex-col', className]}>
   {#if title}
     <label class="pb-1 text-white" for="input">{title}</label>
   {/if}
@@ -38,10 +36,10 @@
     bind:value
     bind:this={ref}
     aria-label={label}
-    class={cn(
+    class={[
       sizes[size],
       'w-full rounded-lg bg-zinc-800/80 px-3 py-1 text-white ring-peach-300 placeholder:text-zinc-400 focus:ring-1 focus-visible:outline-none'
-    )}
+    ]}
     {type}
     {placeholder}
   />

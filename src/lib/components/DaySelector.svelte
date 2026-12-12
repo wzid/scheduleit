@@ -2,7 +2,6 @@
   import { DAY_ABBREVIATIONS, type DayAbbreviation } from '$lib/constants';
   import { applyRangeDrag } from '$lib/selection/rectangle';
   import { createPointerDrag } from '$lib/selection/pointerDrag';
-  import { cn } from '$lib/utils';
   import { get, type Writable } from 'svelte/store';
 
   interface Props {
@@ -69,25 +68,25 @@
         aria-pressed={shown[i]}
         onpointerdown={dragger.down}
         onclick={(e) => handleClick(e, i)}
-        class={cn(
+        class={[
           'relative flex w-[14.28%] flex-col items-center justify-center py-3 transition-all duration-150',
           shown[i] ? 'bg-peach-200' : 'bg-zinc-800 hover:bg-zinc-700'
-        )}
+        ]}
       >
-        <span class={cn('mb-1 font-semibold', shown[i] ? 'text-peach-900' : 'text-zinc-400')}>
+        <span class={['mb-1 font-semibold', shown[i] ? 'text-peach-900' : 'text-zinc-400']}>
           {day}
         </span>
         <div
-          class={cn(
+          class={[
             'h-2 w-2 rounded-full transition-all duration-150',
             shown[i] ? 'scale-100 bg-peach-900' : 'scale-75 bg-zinc-600 opacity-50'
-          )}
+          ]}
         ></div>
         <div
-          class={cn(
+          class={[
             'absolute bottom-0 left-0 right-0 h-0.5 transition-all duration-150',
             shown[i] ? 'bg-peach-300' : 'bg-transparent'
-          )}
+          ]}
         ></div>
       </button>
     {/each}

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { cn } from '$lib/utils';
   import type { HTMLButtonAttributes } from 'svelte/elements';
 
   // switch between primary, secondary, and ghost buttons
@@ -39,12 +38,12 @@
 <button
   {type}
   onclick={onClick}
-  class={cn(
+  class={[
     'inline-flex items-center justify-center whitespace-nowrap rounded-xl text-sm font-semibold shadow transition-all active:scale-90',
     contentClasses[contentType],
     variantClasses[variant],
     className
-  )}
+  ]}
 >
   <!-- This is the content inside of the button--->
   {@render children?.()}

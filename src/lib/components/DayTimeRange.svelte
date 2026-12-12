@@ -3,7 +3,7 @@
   import { untrack } from 'svelte';
   import { writable, get } from 'svelte/store';
   import type { DayAbbreviation, User } from '$lib/constants';
-  import { shadeGradient, cn } from '$lib/utils';
+  import { shadeGradient } from '$lib/utils';
   import { innerWidth } from 'svelte/reactivity/window';
   import { buildEventGrid, formatColumnDate, formatTime, weekdayOf } from '$lib/time/eventGrid';
   import { applyRectDrag, beginRectDrag, type RectDrag } from '$lib/selection/rectangle';
@@ -345,10 +345,10 @@
                 <!-- 36px = 9px * 4 slots -->
                 <!-- we have to minus by 4 because we only display text based on the hour so we have to minus by the slots after the last hour i.e 7 oclock -->
                 <div
-                  class={cn(
+                  class={[
                     'h-[40px] text-xs leading-none text-zinc-400',
                     timeSlots.length - 4 === i ? '!h-4' : ''
-                  )}
+                  ]}
                 >
                   {formatTime(time)}
                 </div>
