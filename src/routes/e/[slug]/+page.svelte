@@ -8,9 +8,11 @@
   import { cn, shadeGradient } from '$lib/utils';
   import { keyboardClosed } from '$lib/keyboard';
   import type { User } from '$lib/constants';
-  import { DayTimeRange } from '$lib';
+  import DayTimeRange from '$lib/components/DayTimeRange.svelte';
 
-  import { Button, Meta, Input } from '$lib';
+  import Button from '$lib/components/Button.svelte';
+  import Meta from '$lib/components/Meta.svelte';
+  import Input from '$lib/components/Input.svelte';
   import { expoInOut } from 'svelte/easing';
   import { beforeNavigate, goto, invalidateAll } from '$app/navigation';
 

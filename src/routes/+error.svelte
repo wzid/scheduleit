@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import { Meta } from '$lib';
+  import Meta from '$lib/components/Meta.svelte';
 
   const missingEvent = $derived(page.status === 404 && page.url.pathname.startsWith('/e/'));
   const title = $derived(

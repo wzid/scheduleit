@@ -1,23 +1,19 @@
 <script lang="ts">
   import CalendarPlusIcon from '@lucide/svelte/icons/calendar-plus';
-  import {
-    Button,
-    Calendar,
-    Input,
-    Meta,
-    Select,
-    TimeRangeSlider,
-    TimeZonePicker,
-    DaySelector
-  } from '$lib';
+  import Button from '$lib/components/Button.svelte';
+  import Calendar from '$lib/components/Calendar.svelte';
+  import Input from '$lib/components/Input.svelte';
+  import Meta from '$lib/components/Meta.svelte';
+  import Select from '$lib/components/Select.svelte';
+  import TimeRangeSlider from '$lib/components/TimeRangeSlider.svelte';
+  import TimeZonePicker from '$lib/components/TimeZonePicker.svelte';
+  import DaySelector from '$lib/components/DaySelector.svelte';
   import type { CalendarValue } from '@melt-ui/svelte';
   import { writable } from 'svelte/store';
   import { superForm } from 'sveltekit-superforms/client';
-  import SuperDebug from 'sveltekit-superforms/client/SuperDebug.svelte';
   import type { PageData } from './$types';
   import { convertDatesToISO } from '$lib/utils';
   import type { DayAbbreviation } from '$lib/constants';
-  import { dev } from '$app/environment';
   import { goto } from '$app/navigation';
 
   const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -180,4 +176,3 @@
 </form>
 
 <!-- For debugging in dev -->
-<!-- <SuperDebug data={$form} display={dev} /> -->

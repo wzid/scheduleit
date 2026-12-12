@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Header, Footer } from '$lib';
+  import Header from '$lib/components/Header.svelte';
+  import Footer from '$lib/components/Footer.svelte';
   import { onNavigate } from '$app/navigation';
   import { onMount } from 'svelte';
 
