@@ -84,8 +84,9 @@
 
   let before = ''; // the times as they were when recording began
 
-  // Initialize from active user's availability if it exists
-  $effect(() => {
+  // Initialize from active user's availability if it exists. `pre`: before the slots are drawn for
+  // editing, so that they are not drawn with the previous selection and then corrected.
+  $effect.pre(() => {
     if (activeUserId && recording) {
       // Find the active user and set their availability. `users` is untracked: it is replaced
       // whenever page data is refetched, which must not overwrite an edit in progress.
@@ -111,10 +112,15 @@
 
   const endTimeHour = eventGrid.endLabel;
 
+  // `users` is a new array each time page data is refetched. These two only change when the answers
+  // really do, so a refetch that brings nothing new (after every save) does not redraw the slots.
+  const people = $derived(users.length);
+  const answers = $derived(users.map((user) => user.availability ?? '').join(';'));
+
   // How many people are available, [dayIndex][timeIndex], counted in one pass
   const counts = $derived.by(() => {
     const counts = days.map(() => new Array<number>(numberOfTimeSlots).fill(0));
-    for (const { availability } of users) {
+    for (const availability of answers.split(';')) {
       if (!availability) continue;
       availability.split(',').forEach((slots, dayIndex) => {
         const day = counts[dayIndex];
@@ -125,7 +131,7 @@
     return counts;
   });
 
-  const shades = $derived(shadeGradient(users.length));
+  const shades = $derived(shadeGradient(people));
 
   // START DETAILS BOX
   // Who is in and who is out, for the one slot under the pointer. There is one box, and it moves
@@ -382,7 +388,7 @@
               rowStyle={rowStyle(chunk.length)}
               {recording}
               {counts}
-              people={users.length}
+              {people}
               {shades}
               selected={$selectedSlots}
               {focusDay}
