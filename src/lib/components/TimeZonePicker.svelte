@@ -47,7 +47,7 @@
 
 <div class="relative w-full">
   <input
-    class="flex h-10 w-full items-center justify-between rounded-lg bg-zinc-800/80 py-2 pl-3 pr-10 text-peach-200 shadow ring-peach-300 transition-colors placeholder:text-zinc-500 hover:bg-zinc-700/60 focus:outline-none focus:ring-1"
+    class="flex h-10 w-full items-center justify-between rounded-lg bg-zinc-800/80 py-2 pl-3 pr-10 text-peach-200 shadow ring-peach-300 transition-colors placeholder:text-zinc-400 hover:bg-zinc-700/60 focus:outline-none focus:ring-1"
     placeholder="Select an option..."
     aria-label="Time zone"
     onfocus={(e) => e.currentTarget.select()}

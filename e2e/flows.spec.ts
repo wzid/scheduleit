@@ -337,3 +337,69 @@ test('the create page does not say "slug"', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'Custom link' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Event name' })).toBeVisible();
 });
+
+test.describe('the Copy link button', () => {
+  const copy = (page: Page) => page.getByRole('button', { name: 'Copy link' }).click();
+  const clipboard = (page: Page, works: boolean) =>
+    page.addInitScript((works) => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: async (text: string) => {
+            if (!(window as any).clipboardWorks && !works) throw new Error('NotAllowedError');
+            (window as any).copied = text;
+          }
+        }
+      });
+    }, works);
+
+  test('says Copied and nothing else when it works', async ({ page }) => {
+    await clipboard(page, true);
+    const { id } = await seedEvent();
+    await openHydrated(page, `/e/${id}`);
+    await copy(page);
+    await expect(page.getByText('Copied')).toBeVisible();
+    await expect(page.getByLabel('Event link')).toHaveCount(0);
+    expect(await page.evaluate(() => (window as any).copied)).toBe(page.url());
+  });
+
+  test('shows the link, selected, when the browser blocks copying', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await clipboard(page, false);
+    const { id } = await seedEvent();
+    await openHydrated(page, `/e/${id}`);
+    await copy(page);
+    const link = page.getByLabel('Event link');
+    await expect(link).toHaveValue(page.url());
+    await expect(page.getByText('Copied')).toHaveCount(0);
+    const selection = await link.evaluate((e: HTMLInputElement) =>
+      e.value.slice(e.selectionStart!, e.selectionEnd!)
+    );
+    expect(selection).toBe(page.url());
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+    // it goes away once copying works
+    await page.evaluate(() => ((window as any).clipboardWorks = true));
+    await copy(page);
+    await expect(page.getByText('Copied')).toBeVisible();
+    await expect(link).toHaveCount(0);
+  });
+});
+
+test('a shared link is previewed with the event name', async ({ page, request }) => {
+  const { id } = await seedEvent({ name: 'Team lunch' });
+  const expected: [string, string][] = [
+    [`/e/${id}`, 'Team lunch | schedule it!'],
+    ['/', 'Plan a Meeting | schedule it!'],
+    ['/e/no-such-event', "This event doesn't exist | schedule it!"]
+  ];
+  for (const [path, title] of expected) {
+    // what chat apps read: the HTML as the server sends it
+    const html = await (await request.get(path)).text();
+    expect(html.match(/<title>/g), path).toHaveLength(1);
+    expect(html.match(/property="og:title"/g), path).toHaveLength(1);
+    await page.goto(path);
+    await expect(page).toHaveTitle(title);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', title);
+  }
+});

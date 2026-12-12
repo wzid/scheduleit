@@ -3,7 +3,7 @@
 </script>
 
 <footer
-  class="mt-auto flex flex-col items-center gap-1.5 py-6 pb-8 pt-12 text-center text-sm lowercase leading-none text-zinc-500"
+  class="mt-auto flex flex-col items-center gap-1.5 py-6 pb-8 pt-12 text-center text-sm lowercase leading-none text-zinc-400"
 >
   <div>
     <span>
@@ -27,7 +27,7 @@
 <style lang="postcss">
   :root {
     --shadow: theme(colors.peach.300);
-    --text-color: theme(colors.zinc.500);
+    --text-color: theme(colors.zinc.400);
   }
 
   .shine {

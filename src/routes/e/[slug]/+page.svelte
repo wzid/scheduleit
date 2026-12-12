@@ -3,7 +3,7 @@
   import CheckIcon from '@lucide/svelte/icons/check';
   import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
   import PencilIcon from '@lucide/svelte/icons/pencil';
-  import { flushSync } from 'svelte';
+  import { flushSync, tick } from 'svelte';
   import { fly, fade, slide } from 'svelte/transition';
   import { cn, shadeGradient } from '$lib/utils';
   import { keyboardClosed } from '$lib/keyboard';
@@ -32,9 +32,22 @@
   const recording = $derived(editing !== null);
 
   let open = $state(false);
+  /** Shown to copy by hand when the browser does not let us copy it. */
+  let linkToCopy = $state<string | null>(null);
+  let linkInput = $state<HTMLInputElement>();
 
   async function copyLink() {
-    await navigator.clipboard.writeText(new URL(`/e/${event.id}`, window.location.href).toString());
+    const link = new URL(`/e/${event.id}`, window.location.href).toString();
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch {
+      // blocked by the browser, or an in-app browser without clipboard access
+      linkToCopy = link;
+      await tick();
+      linkInput?.select();
+      return;
+    }
+    linkToCopy = null;
     open = true;
     setTimeout(() => {
       open = false;
@@ -279,10 +292,24 @@
   </div>
 </div>
 
+{#if linkToCopy}
+  <div class="mt-3 max-w-md" role="alert">
+    <p class="pb-1.5 text-sm text-zinc-300">Couldn't copy the link. Copy it from here:</p>
+    <input
+      bind:this={linkInput}
+      class="h-10 w-full rounded-lg bg-zinc-800/80 px-3 text-base text-white ring-peach-300 focus:ring-1 focus-visible:outline-none"
+      aria-label="Event link"
+      readonly
+      value={linkToCopy}
+      onfocus={(e) => e.currentTarget.select()}
+    />
+  </div>
+{/if}
+
 <div class="mt-6 flex w-full flex-col gap-8 md:flex-row md:gap-6">
   <div class="w-full shrink-0 md:w-[11.5rem]">
     <div>
-      <h2 class="pb-2 font-semibold leading-none text-zinc-500">Respondents</h2>
+      <h2 class="pb-2 font-semibold leading-none text-zinc-400">Respondents</h2>
       {#if nameFormOpen}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
         <div

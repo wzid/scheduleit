@@ -131,7 +131,7 @@
   }
 
   thead {
-    @apply text-zinc-500;
+    @apply text-zinc-400;
   }
 
   tbody td {

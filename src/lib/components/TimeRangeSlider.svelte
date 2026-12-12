@@ -45,11 +45,11 @@
       ></span>
       {#if i % 3 == 0}
         {#if i == 0}
-          <span use:melt={tick} class="!-left-[.4rem] top-6 text-zinc-500"> 12 </span>
+          <span use:melt={tick} class="!-left-[.4rem] top-6 text-zinc-400"> 12 </span>
         {:else if i == 24}
-          <span use:melt={tick} class="!-right-[.6rem] top-6 text-zinc-500"> 12 </span>
+          <span use:melt={tick} class="!-right-[.6rem] top-6 text-zinc-400"> 12 </span>
         {:else}
-          <span use:melt={tick} class="top-6 text-zinc-500">
+          <span use:melt={tick} class="top-6 text-zinc-400">
             {#if i <= 12}
               {i}
             {:else}

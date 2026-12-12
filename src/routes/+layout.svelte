@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Header, Meta, Footer } from '$lib';
+  import { Header, Footer } from '$lib';
   import { onNavigate } from '$app/navigation';
   import { onMount } from 'svelte';
 
@@ -29,8 +29,6 @@
     });
   });
 </script>
-
-<Meta />
 
 <div class="flex min-h-screen flex-col px-4 md:container">
   <Header />

@@ -40,7 +40,7 @@
     aria-label={label}
     class={cn(
       sizes[size],
-      'w-full rounded-lg bg-zinc-800/80 px-3 py-1 text-white ring-peach-300 placeholder:text-zinc-500 focus:ring-1 focus-visible:outline-none'
+      'w-full rounded-lg bg-zinc-800/80 px-3 py-1 text-white ring-peach-300 placeholder:text-zinc-400 focus:ring-1 focus-visible:outline-none'
     )}
     {type}
     {placeholder}

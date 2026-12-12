@@ -116,7 +116,7 @@
       {#if dateTypeValue == 'dates'}
         <div>
           <h2>Dates Available</h2>
-          <p class="text-sm text-zinc-500">What dates might work?</p>
+          <p class="text-sm text-zinc-400">What dates might work?</p>
         </div>
         {#if $errors.dates?._errors}<p data-invalid class="invalid !-mt-2">
             {$errors.dates?._errors[0]}
@@ -125,7 +125,7 @@
       {:else}
         <div>
           <h2>Days Available</h2>
-          <p class="text-sm text-zinc-500">What days might work?</p>
+          <p class="text-sm text-zinc-400">What days might work?</p>
         </div>
         {#if $errors.days?._errors}<p data-invalid class="invalid">
             {$errors.days._errors[0]}
@@ -146,7 +146,7 @@
         <div class="flex items-center justify-between">
           <div>
             <h2>Time Range</h2>
-            <p class="text-sm text-zinc-500">What times might work?</p>
+            <p class="text-sm text-zinc-400">What times might work?</p>
           </div>
           <span class="font-medium">{timeRangeValue[0]} - {timeRangeValue[1]}</span>
         </div>
@@ -157,7 +157,7 @@
       <div class="space-y-2">
         <div>
           <h2>Custom Link</h2>
-          <p class="text-sm text-zinc-500">
+          <p class="text-sm text-zinc-400">
             scheduleit.now/e/{$form.id.trim() || 'your-link'}
           </p>
         </div>
