@@ -306,7 +306,8 @@
   </div>
 {/if}
 
-<div class="mt-6 flex w-full flex-col gap-8 md:flex-row md:gap-6">
+<!-- data-live: what comes before it never changes for an event, see service-worker.ts -->
+<div data-live class="mt-6 flex w-full flex-col gap-8 md:flex-row md:gap-6">
   <div class="w-full shrink-0 md:w-[11.5rem]">
     <div>
       <h2 class="pb-2 font-semibold leading-none text-zinc-400">Respondents</h2>
