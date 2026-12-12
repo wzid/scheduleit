@@ -413,7 +413,7 @@
                         )}
                       >
                         <div
-                          class="grid w-max max-w-52 select-none gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800/95 px-3 py-2 text-sm text-zinc-300 shadow-lg backdrop-blur-sm"
+                          class="grid w-max max-w-52 select-none gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800/65 px-3 py-2 text-sm text-zinc-300 shadow-lg backdrop-blur-sm"
                         >
                           <div>
                             <p class="font-semibold text-white" data-testid="slot-label">
@@ -433,7 +433,7 @@
                             <div class="flex items-start gap-1">
                               <XIcon class="mt-0.5 size-4 shrink-0 text-red-400" />
                               <p
-                                class="min-w-0 text-pretty leading-5 text-zinc-400 [overflow-wrap:anywhere]"
+                                class="min-w-0 text-pretty leading-5 text-zinc-300 [overflow-wrap:anywhere]"
                               >
                                 {slotUnavailableUsers.map((u) => u.name).join(', ')}
                               </p>
