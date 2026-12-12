@@ -3,7 +3,11 @@ import { svelteTesting } from '@testing-library/svelte/vite';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
-export default defineConfig(({ mode }) => ({
+// What every page needs, in one file: compresses better than a dozen small ones.
+const SHARED =
+  /node_modules\/(svelte|@sveltejs)\/|src\/lib\/(selection\/|form|utils|constants|components\/(Button|Icon|Input|Meta)\.)/;
+
+export default defineConfig(({ mode, isSsrBuild }) => ({
   plugins: [sveltekit(), mode === 'test' && svelteTesting()],
   resolve: {
     // E2E runs against a local SQLite file. The web client only speaks http/ws,
@@ -15,6 +19,11 @@ export default defineConfig(({ mode }) => ({
           )
         }
       : {}) as Record<string, string>
+  },
+  build: {
+    rollupOptions: {
+      output: isSsrBuild ? {} : { manualChunks: (id) => (SHARED.test(id) ? 'shared' : undefined) }
+    }
   },
   test: {
     include: ['src/**/*.test.ts'],
