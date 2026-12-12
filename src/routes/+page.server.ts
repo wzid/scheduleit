@@ -7,11 +7,6 @@ import { eq } from 'drizzle-orm';
 import { fail } from 'sveltekit-superforms/client';
 import { isRateLimited, limiters, RATE_LIMIT_ERROR } from '$lib/ratelimit';
 
-export const load = async () => {
-  const form = await superValidate(zod(eventSchema));
-  return { form };
-};
-
 export const actions = {
   default: async ({ request }: { request: Request }) => {
     const form = await superValidate(request, zod(eventSchema));

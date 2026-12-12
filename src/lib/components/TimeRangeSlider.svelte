@@ -1,69 +1,129 @@
 <script lang="ts">
-  import { createSlider, melt, type CreateSliderProps } from '@melt-ui/svelte';
-  import { cn } from '$lib/utils';
+  import type { Writable } from 'svelte/store';
+
+  const MAX = 24;
 
   interface Props {
-    className?: string;
-    value: CreateSliderProps['value'];
+    /** [start hour, end hour], 0-24 */
+    value: Writable<number[]>;
   }
 
-  let { className = '', value }: Props = $props();
+  let { value }: Props = $props();
 
-  // Make sure you don't select the same hour twice
-  const handleChange: CreateSliderProps['onValueChange'] = ({ curr, next }) => {
-    if (next[0] == next[1]) {
-      const index = next[0];
-      if (index + 1 < 24) {
-        next[1] = index + 1;
-      } else {
-        next[0] = index - 1;
-      }
+  let root: HTMLElement;
+  const thumbs: HTMLElement[] = $state([]);
+  let dragging: number | null = null; // index of the thumb that follows the pointer
+
+  const percent = (hour: number) => `${(hour / MAX) * 100}%`;
+
+  /** Moves a thumb. Past the other one, the two swap roles. Returns the thumb that moved. */
+  function moveThumb(index: number, hour: number): number {
+    hour = Math.min(MAX, Math.max(0, hour));
+    const next = [...$value];
+    if (next[index] === hour) return index;
+    const other = 1 - index;
+    const crossed = index === 0 ? hour > next[other] : hour < next[other];
+    if (crossed) {
+      next[index] = next[other];
+      index = other;
     }
-    return next;
-  };
+    next[index] = hour;
+    if (next[0] === next[1]) {
+      // never an empty range
+      if (hour + 1 < MAX) next[1] = hour + 1;
+      else next[0] = hour - 1;
+    }
+    $value = next;
+    thumbs[index].focus();
+    return index;
+  }
 
-  const {
-    elements: { root, range, thumbs, ticks }
-  } = createSlider({
-    value,
-    min: 0,
-    max: 24,
-    step: 1,
-    onValueChange: handleChange
-  });
+  function followPointer(e: PointerEvent) {
+    if (dragging === null) return;
+    const { left, width } = root.getBoundingClientRect();
+    dragging = moveThumb(dragging, Math.round(((e.clientX - left) / width) * MAX));
+  }
+
+  function handlePointerDown(e: PointerEvent) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const distance = (thumb: HTMLElement) => {
+      const { left, width } = thumb.getBoundingClientRect();
+      return Math.abs(e.clientX - left - width / 2);
+    };
+    dragging = distance(thumbs[1]) < distance(thumbs[0]) ? 1 : 0;
+    thumbs[dragging].focus();
+    followPointer(e);
+  }
+
+  function handleKeydown(e: KeyboardEvent, index: number) {
+    const hour = $value[index];
+    const decrease = e.metaKey ? 0 : hour - 1;
+    const increase = e.metaKey ? MAX : hour + 1;
+    const target = {
+      Home: 0,
+      End: MAX,
+      ArrowLeft: decrease,
+      ArrowDown: decrease,
+      ArrowRight: increase,
+      ArrowUp: increase
+    }[e.key];
+    if (target === undefined) return;
+    e.preventDefault();
+    moveThumb(index, target);
+  }
+
+  const stop = () => (dragging = null);
 </script>
 
+<svelte:window onpointermove={followPointer} onpointerup={stop} onpointercancel={stop} />
+
 <div class="relative w-full rounded-xl bg-zinc-800/80 px-3">
-  <!-- !touch-none: Melt sets an inline pan-y, which hands diagonal drags to page scrolling -->
+  <!-- touch-none: otherwise diagonal drags are handed to page scrolling -->
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
   <span
-    use:melt={$root}
-    class={cn(className, 'relative flex h-[20px] w-full !touch-none items-center')}
+    bind:this={root}
+    class="relative flex h-[20px] w-full touch-none items-center"
+    onpointerdown={handlePointerDown}
   >
-    <span use:melt={$range} class="h-2 bg-peach-200"></span>
-    {#each $ticks as tick, i}
-      <span use:melt={tick} class="h-1 w-1 rounded-full bg-zinc-500 data-[bounded]:bg-peach-700/30"
+    <span
+      class="absolute h-2 bg-peach-200"
+      style="left: {percent($value[0])}; right: {percent(MAX - $value[1])}"
+    ></span>
+    {#each { length: MAX + 1 } as _, hour}
+      <span
+        class={[
+          'absolute h-1 w-1 rounded-full',
+          hour >= $value[0] && hour <= $value[1] ? 'bg-peach-700/30' : 'bg-zinc-500'
+        ]}
+        style="left: {percent(hour)}; translate: {hour === 0 ? 0 : hour === MAX ? -100 : -50}% 0"
       ></span>
-      {#if i % 3 == 0}
-        {#if i == 0}
-          <span use:melt={tick} class="!-left-[.4rem] top-6 text-zinc-400"> 12 </span>
-        {:else if i == 24}
-          <span use:melt={tick} class="!-right-[.6rem] top-6 text-zinc-400"> 12 </span>
-        {:else}
-          <span use:melt={tick} class="top-6 text-zinc-400">
-            {#if i <= 12}
-              {i}
-            {:else}
-              {i - 12}
-            {/if}
-          </span>
-        {/if}
+      {#if hour % 3 === 0}
+        <span
+          class="absolute top-6 text-zinc-400"
+          style={hour === 0
+            ? 'left: -0.4rem'
+            : hour === MAX
+              ? 'left: 100%; right: -0.6rem; translate: -100% 0'
+              : `left: ${percent(hour)}; translate: -50% 0`}
+        >
+          {hour % 12 || 12}
+        </span>
       {/if}
     {/each}
-    {#each $thumbs as thumb}
+    {#each $value as hour, i}
       <button
-        use:melt={thumb}
+        bind:this={thumbs[i]}
         type="button"
-        class="size-[1.125rem] rounded-full bg-peach-200 shadow focus:outline-none focus:ring-[3px] focus:ring-peach-200/20"
+        role="slider"
+        aria-label={i === 0 ? 'Start time' : 'End time'}
+        aria-valuemin={0}
+        aria-valuemax={MAX}
+        aria-valuenow={hour}
+        aria-orientation="horizontal"
+        class="absolute size-[1.125rem] rounded-full bg-peach-200 shadow focus:outline-none focus:ring-[3px] focus:ring-peach-200/20"
+        style="left: {percent(hour)}; translate: -50% 0"
+        onkeydown={(e) => handleKeydown(e, i)}
       ></button>
     {/each}
   </span>

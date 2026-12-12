@@ -1,112 +1,98 @@
 <script lang="ts">
   import Icon from '$lib/components/Icon.svelte';
   import { check, chevronDown } from '$lib/icons';
-  import { createSelect, melt, type CreateSelectProps } from '@melt-ui/svelte';
-  import { cn } from '$lib/utils';
   import { fly } from 'svelte/transition';
+  import type { Writable } from 'svelte/store';
+  import { Listbox } from './listbox.svelte';
 
   interface Props {
-    // string array or object with groups
-    title?: string | undefined;
-    placeholder?: string | undefined;
-    className?: string | undefined;
-    options: Record<string, string[]>;
-    selected: CreateSelectProps['selected'];
+    /** Heading above the options; also the accessible name. */
+    title: string;
+    options: string[];
+    selected: Writable<string>;
   }
 
-  let {
-    title = undefined,
-    placeholder = undefined,
-    className = undefined,
-    options,
-    selected
-  }: Props = $props();
+  let { title, options, selected }: Props = $props();
 
-  const {
-    elements: { trigger, menu, option, group, groupLabel, label },
-    states: { selectedLabel, open, selected: selectedOption },
-    helpers: { isSelected }
-  } = createSelect({
-    selected,
-    forceVisible: true,
-    positioning: {
-      placement: 'bottom',
-      fitViewport: true,
-      sameWidth: true
-    }
-  });
+  const uid = $props.id();
+  const list = new Listbox(uid);
 
-  // Melt dispatches its own 'm-keydown' event (Svelte 4 style). Svelte 5 listens to it with an
-  // 'onm-keydown' attribute, which Melt's types don't know, hence the spread below.
-  function handleKeydown(e: CustomEvent<{ originalEvent: KeyboardEvent }>) {
-    const { key } = e.detail.originalEvent;
+  function choose(option: string) {
+    $selected = option;
+    list.hide();
+  }
 
+  function handleKeydown(e: KeyboardEvent) {
     // Leave every other key alone, Tab above all: it has to move focus on
-    if (!['ArrowDown', 'ArrowUp', ' ', 'Enter'].includes(key)) return;
-
-    e.preventDefault(); // Cancel default builder behabiour
-    e.detail.originalEvent.preventDefault(); // Cancel page scroll
-
-    const allOptions = Object.values(options).flat();
-    const index = allOptions.indexOf($selectedLabel);
-
-    if (key === 'ArrowDown') {
-      const nextIndex = index + 1;
-      const nextOption = allOptions[nextIndex] || allOptions[0];
-      selectedOption.set({ value: nextOption, label: nextOption });
-    } else if (key === 'ArrowUp') {
-      const prevIndex = index - 1;
-      const prevOption = allOptions[prevIndex] || allOptions[allOptions.length - 1];
-      selectedOption.set({ value: prevOption, label: prevOption });
+    if (e.key === 'Tab') list.hide();
+    const index = options.indexOf($selected);
+    if (e.key === 'ArrowDown') {
+      $selected = options[(index + 1) % options.length];
+    } else if (e.key === 'ArrowUp') {
+      $selected = options[(index - 1 + options.length) % options.length];
+    } else if (e.key === ' ' || e.key === 'Enter') {
+      if (list.open) list.hide();
+      else list.show(index);
     } else {
-      open.set(true);
+      return;
     }
+    e.preventDefault(); // no page scroll, no click
   }
 </script>
 
-<div class={cn('flex flex-col gap-1', className)}>
-  <!-- svelte-ignore a11y_label_has_associated_control - $label contains the 'for' attribute -->
-  {#if title}
-    <label class="block text-peach-400" use:melt={$label}>{title}</label>
-  {/if}
+<div class="relative flex flex-col gap-1">
   <button
+    bind:this={list.trigger}
     class="flex h-10 min-w-[150px] items-center justify-between rounded-lg bg-zinc-800/80 px-3 py-2 text-peach-200 shadow ring-peach-300 transition-colors hover:bg-zinc-700/60 focus:outline-none focus:ring-1"
     type="button"
-    aria-label={title}
-    use:melt={$trigger}
-    {...{ 'onm-keydown': handleKeydown }}
+    aria-label="{title}: {$selected}"
+    role="combobox"
+    aria-autocomplete="list"
+    aria-controls={list.id}
+    aria-expanded={list.open}
+    aria-activedescendant={list.activeOption}
+    onclick={() => {
+      list.trigger?.focus(); // Safari does not focus a clicked button
+      if (list.open) list.hide();
+      else list.show(options.indexOf($selected));
+    }}
+    onkeydown={handleKeydown}
   >
-    {$selectedLabel || placeholder}
+    {$selected}
     <Icon path={chevronDown} class="h-5 w-5" />
   </button>
-  {#if $open}
+  {#if list.open}
     <div
-      class="z-10 flex !max-h-[250px] flex-col overflow-hidden rounded-lg shadow-xl"
+      bind:this={list.menu}
+      id={list.id}
+      role="listbox"
+      aria-label={title}
+      class={[
+        'absolute left-0 z-20 flex max-h-[250px] w-full flex-col overflow-hidden rounded-lg shadow-xl',
+        list.above ? 'bottom-full mb-[5px]' : 'top-full mt-[5px]'
+      ]}
       transition:fly={{ duration: 150, y: -10 }}
-      use:melt={$menu}
     >
       <div
         class="fix-scrollbar flex max-h-full flex-col gap-0 overflow-y-auto bg-zinc-800 p-1 focus:!ring-0"
       >
-        {#each Object.entries(options) as [key, arr]}
-          <div use:melt={$group(key)}>
-            <div
-              class="py-1 pl-4 pr-4 font-semibold capitalize text-white"
-              use:melt={$groupLabel(key)}
-            >
-              {key}
-            </div>
-            {#each arr as item}
-              <div
-                class="relative cursor-pointer whitespace-nowrap rounded-lg py-1 pl-7 pr-4 text-white transition-colors duration-150 ease-out hover:bg-zinc-700/60 hover:text-peach-200 focus:z-10 focus:text-peach-700 data-[selected]:bg-peach-200 data-[selected]:text-peach-900"
-                use:melt={$option({ value: item, label: item })}
-              >
-                <div class="check {$isSelected(item) ? 'block' : 'hidden'}">
-                  <Icon path={check} class="h-4 w-4" />
-                </div>
-                {item}
-              </div>
-            {/each}
+        <div class="py-1 pl-4 pr-4 font-semibold capitalize text-white">{title}</div>
+        {#each options as option, i}
+          {@const isSelected = option === $selected}
+          <!-- svelte-ignore a11y_click_events_have_key_events -->
+          <div
+            id={list.optionId(i)}
+            role="option"
+            tabindex="-1"
+            aria-selected={isSelected}
+            class={[
+              'relative cursor-pointer whitespace-nowrap rounded-lg py-1 pl-7 pr-4 transition-colors duration-150 ease-out hover:bg-zinc-700/60 hover:text-peach-200 focus:z-10 focus:text-peach-700',
+              isSelected ? 'bg-peach-200 text-peach-900' : 'text-white'
+            ]}
+            onclick={() => choose(option)}
+          >
+            {#if isSelected}<div class="check"><Icon path={check} class="h-4 w-4" /></div>{/if}
+            {option}
           </div>
         {/each}
       </div>
