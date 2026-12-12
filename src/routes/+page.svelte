@@ -11,7 +11,8 @@
   import TimeRangeSlider from '$lib/components/TimeRangeSlider.svelte';
   import { writable } from 'svelte/store';
   import { enhance } from '$app/forms';
-  import { goto } from '$app/navigation';
+  import { goto, preloadCode } from '$app/navigation';
+  import { onMount } from 'svelte';
   import { submitter, type FieldErrors } from '$lib/form';
   import { toISO, type CalendarDate } from '$lib/time/calendarDates';
   import type { DayAbbreviation } from '$lib/constants';
@@ -28,6 +29,13 @@
   const timeRange = writable([9, 17]);
   let name = $state('');
   let id = $state('');
+
+  // the next page, once this one has everything it needs
+  onMount(() => {
+    const preload = () => setTimeout(() => preloadCode('/e/new'), 500);
+    if (document.readyState === 'complete') preload();
+    else addEventListener('load', preload, { once: true });
+  });
 
   const isDates = $derived($dateType === dateTypes[0]);
 
