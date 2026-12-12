@@ -2,79 +2,35 @@
   import ClipboardCopyIcon from '@lucide/svelte/icons/clipboard-copy';
   import CheckIcon from '@lucide/svelte/icons/check';
   import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
-  import PlusIcon from '@lucide/svelte/icons/plus';
   import PencilIcon from '@lucide/svelte/icons/pencil';
-  import { writable } from 'svelte/store';
+  import { flushSync } from 'svelte';
   import { fly, fade, slide } from 'svelte/transition';
   import { cn, shadeGradient } from '$lib/utils';
-  import { DAY_ABBREVIATIONS, type DayAbbreviation } from '$lib/constants';
-  import { superForm } from 'sveltekit-superforms/client';
+  import { keyboardClosed } from '$lib/keyboard';
   import type { User } from '$lib/constants';
   import { DayTimeRange } from '$lib';
-  import SuperDebug from 'sveltekit-superforms/client/SuperDebug.svelte';
-  import { dev } from '$app/environment';
 
   import { Button, Meta, Input } from '$lib';
   import { expoInOut } from 'svelte/easing';
-  import { invalidateAll } from '$app/navigation';
+  import { beforeNavigate, goto, invalidateAll } from '$app/navigation';
 
   let { data } = $props();
   const event = data.event;
 
-  const usersWritable = writable(data.users);
-  let users: Array<User> = $state([]);
-
-  usersWritable.subscribe((value) => (users = value));
+  let users: Array<User> = $state(data.users);
 
   $effect(() => {
-    usersWritable.set(data.users);
-  });
-
-  const {
-    form: addUserForm,
-    enhance,
-    errors
-  } = superForm(data.addUserForm, {
-    dataType: 'json',
-    onResult: async ({ result }) => {
-      if (result.type === 'failure' && result.data?.error) {
-        alert(result.data.error);
-        return;
-      }
-
-      if (result.type !== 'success' || !result.data) {
-        return;
-      }
-
-      usersWritable.update((prev) => {
-        if (!result.data) {
-          throw new Error('Failed to add user');
-        }
-
-        prev.push({ ...result.data.user, availability: null });
-        return prev;
-      });
-
-      activeUserPassword = result.data.form.data.password;
-      activeUserId = result.data!.user.id;
-      focusUserInput = false;
-      recording = true;
-
-      if (event.dateType == 'days') {
-        recordedDays.set([]);
-      }
-    }
+    users = data.users;
   });
 
   // derived helps it update the shades when the users change
   const shades = $derived(shadeGradient(users.length));
-  const recordedDays = writable<DayAbbreviation[]>([]);
 
-  let activeUserId = $state<string | null>(null);
-  let activeUserPassword = $state<string | null>(null);
+  /** Whose times are being recorded. Someone new has no id: they are added when they save. */
+  type Editing = { id: string | null; name: string; password: string | null };
+  let editing = $state.raw<Editing | null>(null);
+  const recording = $derived(editing !== null);
 
-  let recording = $state(false);
-  let focusUserInput = $state(false);
   let open = $state(false);
 
   async function copyLink() {
@@ -85,29 +41,114 @@
     }, 1000);
   }
 
-  const handleKeyDown = (e: KeyboardEvent) => {
-    if (e.key == 'Escape') {
-      if (recording) {
-        cancel();
-        (document.activeElement as HTMLElement)?.blur();
-      } else {
-        focusUserInput = false;
-      }
-    }
-  };
-
   // https://svelte.dev/tutorial/svelte/component-this
   // https://svelte.dev/docs/svelte/bind#bind:this
   let dayTimeRange: DayTimeRange;
+  let results: HTMLElement;
+
+  const startEditing = async (person: Editing) => {
+    saveError = null;
+    editing = person;
+    await new Promise((folded) => setTimeout(folded, 150)); // the name form closes above the grid
+    if (!(await keyboardClosed()) || editing !== person) return;
+    // with a long list of people the grid can start below the screen
+    if (results.getBoundingClientRect().top > window.innerHeight * 0.6) {
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      results.scrollIntoView({ behavior: still ? 'instant' : 'smooth', block: 'start' });
+    }
+  };
+
+  const stopEditing = () => {
+    saveError = null;
+    discardThen = null;
+    editing = null;
+  };
+
+  // START UNSAVED CHANGES
+  // What to do once the person agrees to discard their changes; null when not asking.
+  let discardThen = $state.raw<(() => void) | null>(null);
+
+  const hasUnsavedChanges = () => recording && dayTimeRange.hasChanges();
+
+  /** Stop recording and do `next`, asking first if that would lose picked times. */
+  const leaveEditing = (next: () => void = () => {}) => {
+    if (hasUnsavedChanges()) {
+      discardThen = next;
+    } else {
+      stopEditing();
+      next();
+    }
+  };
+
+  const discard = () => {
+    const next = discardThen;
+    stopEditing();
+    next?.();
+  };
+
+  beforeNavigate((navigation) => {
+    if (!hasUnsavedChanges()) return;
+    navigation.cancel(); // when closing or reloading the tab, this makes the browser ask
+    if (navigation.willUnload) return;
+    const { to, delta } = navigation;
+    discardThen = () => (delta ? history.go(delta) : to && goto(to.url));
+  });
+  // END UNSAVED CHANGES
+
+  // START NAME FORM
+  let nameFormOpen = $state(false);
+  let nameInput = $state<HTMLInputElement | null>(null);
+  let name = $state('');
+  let password = $state('');
+  let nameError = $state<string | null>(null);
+  let takenBy = $state.raw<User | null>(null);
+
+  const openNameForm = () => {
+    nameError = null;
+    takenBy = null;
+    // focus right away: phones only open the keyboard during the tap itself
+    flushSync(() => (nameFormOpen = true));
+    nameInput?.focus();
+  };
+
+  const submitName = (e: SubmitEvent) => {
+    e.preventDefault();
+    const newName = name.trim();
+    takenBy = users.find((user) => user.name === newName) ?? null;
+    nameError =
+      newName === ''
+        ? 'Enter your name.'
+        : newName.length > 15
+          ? 'Use 15 characters or fewer.'
+          : null;
+    if (takenBy || nameError) return;
+
+    nameFormOpen = false;
+    startEditing({ id: null, name: newName, password: password.trim() || null });
+    name = password = '';
+  };
+  // END NAME FORM
+
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape') return;
+    if (nameFormOpen) {
+      nameFormOpen = false;
+    } else if (discardThen) {
+      discardThen = null;
+    } else if (recording) {
+      leaveEditing();
+      (document.activeElement as HTMLElement)?.blur();
+    }
+  };
 
   let saving = $state(false);
   let saveError = $state<string | null>(null);
 
   const saveAvailability = async () => {
-    if (saving) return;
+    if (saving || !editing) return;
     saving = true;
     saveError = null;
-    const userId = activeUserId;
+    const person = editing;
     const availability = dayTimeRange.getAvailabilityString();
 
     // null: the request never got an answer (offline, connection dropped)
@@ -116,53 +157,52 @@
       method: 'POST',
       body: JSON.stringify({
         eventId: event.id,
-        userId,
+        ...(person.id ? { userId: person.id } : { name: person.name }),
         availability,
-        password: activeUserPassword
+        password: person.password
       })
     }).catch(() => null);
+    const body = await res?.json().catch(() => null);
     saving = false;
+
+    if (res?.status === 409) {
+      // someone took the name since this page loaded: choose another, keeping the picked times
+      await invalidateAll();
+      name = person.name;
+      password = person.password ?? '';
+      openNameForm();
+      takenBy = users.find((user) => user.name === person.name) ?? null;
+      return;
+    }
 
     if (!res?.ok) {
       const reason = res
-        ? ((await res.json().catch(() => null))?.error ?? 'Something went wrong. Please try again.')
+        ? (body?.error ?? 'Something went wrong. Please try again.')
         : 'Check your connection and try again.';
       saveError = `Not saved. ${reason}`;
       return;
     }
 
-    usersWritable.update((all) => all.map((u) => (u.id === userId ? { ...u, availability } : u)));
+    users = person.id
+      ? users.map((u) => (u.id === person.id ? { ...u, availability } : u))
+      : [
+          ...users,
+          {
+            id: body.userId,
+            name: person.name,
+            availability,
+            hasPassword: person.password ? 1 : 0
+          }
+        ];
     // the person may have started editing someone else while this was saving
-    if (activeUserId === userId) cancel();
+    if (editing === person) stopEditing();
     invalidateAll();
   };
 
-  const cancel = () => {
-    saveError = null;
-    recording = false;
-    activeUserId = null;
-  };
-
-  const handlePostLogIn = (user: User, password?: string) => {
-    if (event.dateType == 'days') {
-      recordedDays.set(
-        (users
-          .find((u) => u.id == user.id)
-          ?.availability?.split('')
-          .map((bit, i) => (bit == '1' ? DAY_ABBREVIATIONS[i] : null))
-          .filter((day) => day != null) as DayAbbreviation[]) ?? []
-      );
-    }
-
-    saveError = null;
-    activeUserId = user.id;
-    activeUserPassword = password ?? null;
-    recording = true;
-  };
-
   const logIn = async (user: User, password?: string) => {
+    const person = { id: user.id, name: user.name, password: password ?? null };
     if (!user.hasPassword) {
-      handlePostLogIn(user, password);
+      startEditing(person);
       return;
     }
 
@@ -192,8 +232,21 @@
       return;
     }
 
-    handlePostLogIn(user, password);
+    startEditing(person);
   };
+
+  const edit = (user: User) => {
+    nameFormOpen = false;
+    if (editing?.id === user.id) return;
+    leaveEditing(() => logIn(user));
+  };
+
+  // keep the end of the page reachable above the bar
+  let barHeight = $state(0);
+  $effect(() => {
+    document.body.style.paddingBottom = recording ? `${barHeight}px` : '';
+    return () => (document.body.style.paddingBottom = '');
+  });
 </script>
 
 <Meta title={event.name} />
@@ -203,13 +256,7 @@
 <h1 class="text-pretty [overflow-wrap:anywhere]">{event.name}</h1>
 
 <div class="mt-4 flex flex-wrap gap-3">
-  <Button
-    onClick={() => {
-      focusUserInput = true;
-      $addUserForm.eventId = event.id;
-    }}
-    variant="secondary"
-  >
+  <Button onClick={() => leaveEditing(openNameForm)} variant="secondary">
     <NotebookPenIcon class="mr-2 h-5 w-5" />
     Record availability
   </Button>
@@ -233,71 +280,59 @@
 </div>
 
 <div class="mt-6 flex w-full flex-col gap-8 md:flex-row md:gap-6">
-  <!-- Div that holds the edit controls and Respondents -->
   <div class="w-full shrink-0 md:w-[11.5rem]">
-    <!-- Edit Controls -->
-    {#if recording}
-      <div class="!overflow-visible pb-6" transition:slide={{ duration: 100 }}>
-        <div transition:fade={{ duration: 500, easing: expoInOut }}>
-          <p class="pb-3 text-sm text-zinc-400 md:text-balance">
-            Tap or drag across time slots to toggle your availability.
-          </p>
-          <div class="flex gap-2">
-            <Button onClick={cancel} variant="neutral">Cancel</Button>
-            <Button onClick={saveAvailability} variant="primary">
-              {saving ? 'Saving…' : 'Save'}
-            </Button>
-          </div>
-          {#if saveError}
-            <p role="alert" class="invalid pt-2 text-sm">{saveError}</p>
-          {/if}
-        </div>
-      </div>
-    {/if}
-
     <div>
       <h2 class="pb-2 font-semibold leading-none text-zinc-500">Respondents</h2>
-      {#if focusUserInput}
+      {#if nameFormOpen}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
         <div
           class="fixed inset-0 z-10 bg-zinc-800/80"
           transition:fade={{ duration: 500, easing: expoInOut }}
-          onclick={() => (focusUserInput = false)}
+          onclick={() => (nameFormOpen = false)}
         ></div>
         <div
-          class="relative z-20 w-72 !overflow-hidden pb-4"
+          class="relative z-20 w-60 !overflow-hidden pb-4"
           transition:slide={{ duration: 100, easing: expoInOut }}
         >
           <div transition:fade={{ duration: 500, easing: expoInOut }}>
-            <form class="mt-1 flex items-start gap-2" method="POST" action="?/addUser" use:enhance>
-              <div class="flex flex-col gap-2">
-                <Input
-                  bind:value={$addUserForm.name}
-                  className="border border-peach-300 rounded-lg shadow-xl shadow-black/20"
-                  placeholder="Your name"
-                />
-                <Input
-                  bind:value={$addUserForm.password}
-                  className="border border-peach-300 rounded-lg shadow-xl shadow-black/20"
-                  placeholder="Password (optional)"
-                  type="password"
-                />
-                <div class="invalid !mt-0 text-xs">
-                  {#if $errors.name}<p>{$errors.name}</p>{/if}
-                  {#if $errors.password}<p>{$errors.password}</p>{/if}
-                </div>
+            <form class="mt-1 flex flex-col gap-2" onsubmit={submitName} novalidate>
+              <Input
+                bind:value={name}
+                bind:ref={nameInput}
+                className="border border-peach-300 rounded-lg shadow-xl shadow-black/20"
+                placeholder="Your name"
+                label="Your name"
+              />
+              <Input
+                bind:value={password}
+                className="border border-peach-300 rounded-lg shadow-xl shadow-black/20"
+                placeholder="Password (optional)"
+                label="Password (optional)"
+                type="password"
+              />
+              <div role="alert" class="text-sm text-red-400 empty:hidden">
+                {#if takenBy}{takenBy.name}
+                  {takenBy.availability
+                    ? 'has already answered.'
+                    : 'is already on the list.'}{:else if nameError}{nameError}{/if}
               </div>
-              <Button
-                className="size-[42px] shrink-0 shadow-xl shadow-black/20"
-                variant="secondary"
-                contentType="icon"
-                type="submit"
-              >
-                <PlusIcon class="h-5 w-5" strokeWidth={3} />
-              </Button>
+              {#if takenBy}
+                {@const user = takenBy}
+                <Button
+                  onClick={() => edit(user)}
+                  variant="secondary"
+                  className="whitespace-normal"
+                >
+                  {user.availability ? 'Edit' : 'Add'}
+                  {user.name}'s times
+                </Button>
+              {/if}
+              <Button variant={takenBy ? 'neutral' : 'secondary'} type="submit">Continue</Button>
             </form>
           </div>
         </div>
+      {:else if users.length === 0 && !recording}
+        <p class="text-sm text-zinc-400">No responses yet. Add yours or share the link.</p>
       {/if}
       <ul>
         {#each users as user}
@@ -308,7 +343,7 @@
                 <button
                   class="relative block after:absolute after:-inset-x-2 after:-inset-y-1.5"
                   aria-label={`Edit ${user.name}'s availability`}
-                  onclick={() => logIn(user)}
+                  onclick={() => edit(user)}
                 >
                   <PencilIcon
                     class="h-3.5 w-3.5 text-zinc-400 transition-colors hover:text-zinc-400/80"
@@ -345,38 +380,38 @@
     </div>
   </div>
 
-  <div class="w-full min-w-0 flex-1">
-    <div
-      class="mb-3 ml-16 flex w-fit max-w-[calc(100%-4rem)] items-center gap-2 rounded-lg bg-white/10 px-2 py-1 text-sm tabular-nums tracking-widest text-zinc-300"
-    >
-      <span>0/{users.length}</span>
-      <!-- the swatches shrink to fit when there are many people -->
-      <div class="flex min-w-0">
-        {#each shades as shade}
-          <div
-            class={cn(
-              'h-6 w-6 min-w-0 border border-white/20',
-              shades.length == 1
-                ? 'rounded-md'
-                : 'border-x-0 border-r-0 first:rounded-l-md first:border-l last:rounded-r-md last:border-l-0 last:border-r'
-            )}
-            style="background: {shade}"
-          ></div>
-        {/each}
+  <div class="w-full min-w-0 flex-1" bind:this={results}>
+    {#if users.length > 0}
+      <div
+        class="mb-3 ml-16 flex w-fit max-w-[calc(100%-4rem)] items-center gap-2 rounded-lg bg-white/10 px-2 py-1 text-sm tabular-nums tracking-widest text-zinc-300"
+      >
+        <span>0/{users.length}</span>
+        <!-- the swatches shrink to fit when there are many people -->
+        <div class="flex min-w-0">
+          {#each shades as shade}
+            <div
+              class={cn(
+                'h-6 w-6 min-w-0 border border-white/20',
+                shades.length == 1
+                  ? 'rounded-md'
+                  : 'border-x-0 border-r-0 first:rounded-l-md first:border-l last:rounded-r-md last:border-l-0 last:border-r'
+              )}
+              style="background: {shade}"
+            ></div>
+          {/each}
+        </div>
+        <span>{users.length}/{users.length}</span>
       </div>
-      <span>{users.length}/{users.length}</span>
-    </div>
+    {/if}
 
     <!-- The actual stuff (yes, stuff) -->
     <DayTimeRange
       bind:this={dayTimeRange}
       {users}
       {recording}
-      {saveAvailability}
-      {cancel}
       startTime={event.startTime}
       endTime={event.endTime}
-      {activeUserId}
+      activeUserId={editing && (editing.id ?? 'new')}
       timeline={event.dateType === 'days'
         ? { type: 'days', days: event.days ?? [] }
         : { type: 'dates', dates: event.dates ?? [] }}
@@ -385,4 +420,41 @@
     />
   </div>
 </div>
-<!-- <SuperDebug data={$addUserForm} display={dev} /> -->
+
+{#if editing && !nameFormOpen}
+  <div
+    class="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-700 bg-zinc-800"
+    role="region"
+    aria-label="Your times"
+    data-recording-bar
+    bind:clientHeight={barHeight}
+    transition:fly={{ y: 80, duration: 150 }}
+  >
+    <div
+      class="flex min-h-[4.25rem] flex-wrap items-center justify-between gap-2 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:container"
+    >
+      {#if discardThen}
+        <p class="font-semibold">Discard changes?</p>
+        <div class="flex shrink-0 gap-2">
+          <Button onClick={() => (discardThen = null)} variant="neutral">Keep editing</Button>
+          <Button onClick={discard} variant="red">Discard</Button>
+        </div>
+      {:else}
+        <div class="min-w-0 flex-1">
+          <p class="truncate font-semibold">{editing.name}'s times</p>
+          {#if saveError}
+            <p role="alert" class="text-sm text-red-400">{saveError}</p>
+          {:else}
+            <p class="text-sm text-zinc-400">Tap or drag to pick times.</p>
+          {/if}
+        </div>
+        <div class="flex shrink-0 gap-2">
+          <Button onClick={() => leaveEditing()} variant="neutral">Cancel</Button>
+          <Button onClick={saveAvailability} variant="primary">
+            {saving ? 'Saving…' : 'Save'}
+          </Button>
+        </div>
+      {/if}
+    </div>
+  </div>
+{/if}

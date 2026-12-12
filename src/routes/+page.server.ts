@@ -29,7 +29,7 @@ export const actions = {
     if (id) {
       const existingEvent = await db.query.events.findFirst({ where: eq(events.id, id) });
       if (existingEvent) {
-        return fail(400, { form, error: 'That custom ID is already taken!' });
+        return fail(400, { form, error: 'That link is already taken. Try another one.' });
       }
     }
 

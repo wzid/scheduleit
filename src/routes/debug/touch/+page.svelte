@@ -217,8 +217,6 @@
         bind:this={grid}
         {users}
         {recording}
-        saveAvailability={() => {}}
-        cancel={() => {}}
         {startTime}
         {endTime}
         {activeUserId}

@@ -131,7 +131,7 @@ test.describe('create page calendar', () => {
     const tz = page.getByPlaceholder('Select an option...');
     await tz.click();
     await tz.fill('Pacific/Auckland');
-    await page.getByRole('option', { name: 'Pacific/Auckland', exact: true }).click();
+    await page.getByRole('option', { name: 'Auckland' }).click();
     await expect(dec11).toHaveAttribute('data-disabled', /.*/);
     await expect(
       page.locator('[data-melt-calendar-cell][data-value="2026-12-12"]')

@@ -20,10 +20,9 @@
   interface Props {
     users: Array<User>;
     recording: boolean;
-    saveAvailability: (availabilityString: string) => void;
-    cancel: () => void;
     startTime: number;
     endTime: number;
+    /** Whose times are being recorded; anything not in `users` is someone new. */
     activeUserId: string | null;
     timeline:
       | { type: 'days'; days: Array<DayAbbreviation> }
@@ -91,6 +90,8 @@
   // Format will be a 2D array: [dayIndex][timeIndex]
   const selectedSlots = writable<boolean[][]>(days.map(() => Array(numberOfTimeSlots).fill(false)));
 
+  let before = ''; // the times as they were when recording began
+
   // Initialize from active user's availability if it exists
   $effect(() => {
     if (activeUserId && recording) {
@@ -112,6 +113,7 @@
         // Reset to all false if no availability
         selectedSlots.set(days.map(() => Array(numberOfTimeSlots).fill(false)));
       }
+      before = getAvailabilityString();
     }
   });
 
@@ -144,6 +146,10 @@
     return availabilityArray.join(',');
   }
 
+  export function hasChanges(): boolean {
+    return recording && getAvailabilityString() !== before;
+  }
+
   function getShade(dayIndex: number, timeIndex: number): string {
     const usersForSlot = getUsersForSlot(dayIndex, timeIndex);
     // Ensure we don't exceed the shades array length
@@ -156,6 +162,15 @@
 
   const dragger = createPointerDrag<[number, number]>({
     tall: true,
+    covered(surface) {
+      const names = surface.closest('[data-block]')?.querySelector('[data-day-names]');
+      const box = names?.getBoundingClientRect();
+      const bar = document.querySelector('[data-recording-bar]')?.getBoundingClientRect();
+      return {
+        top: box && box.top <= 0 && box.bottom > 0 ? box.bottom : 0,
+        bottom: bar ? Math.max(0, window.innerHeight - bar.top) : 0
+      };
+    },
     hit(el) {
       const cellEl = el?.closest?.('[data-day-index]');
       if (!cellEl) return null;
@@ -281,9 +296,10 @@
   <div class="flex w-full flex-col gap-6">
     {#each chunkedDays as chunk, chunkIndex}
       <!-- Outer div -->
-      <div class="w-full">
-        <!-- Day labels, indented by the width of the time labels -->
-        <div class="pb-1 pl-16">
+      <div class="w-full" data-block>
+        <!-- Day labels, indented by the width of the time labels. They stay in view while their
+             block scrolls; z-[5] keeps them above the slots and below the details box. -->
+        <div class="sticky top-0 z-[5] bg-zinc-900 pl-16 pt-1" data-day-names>
           <div class="grid gap-x-[1px]" style={rowStyle(chunk.length)}>
             {#each chunk as day}
               <div
@@ -300,8 +316,8 @@
           </div>
         </div>
 
-        <div class="flex">
-          <!-- Time slots -->
+        <div class="flex pt-1">
+          <!-- Time slots. The first label sits 4px above its slot, just below the day names -->
           <div class="-mt-1 flex w-16 shrink-0 flex-col md:pr-2.5 md:text-right">
             {#each timeSlots as time, i}
               {#if i % 4 === 0}
@@ -348,7 +364,7 @@
                         isSlotSelected(getDayIndex(chunkIndex, dayIndex), timeIndex)
                           ? 'bg-peach-400'
                           : 'bg-zinc-700/70',
-                        'h-2.5 text-xs focus-visible:relative focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white',
+                        'h-2.5 scroll-mb-28 scroll-mt-14 text-xs focus-visible:relative focus-visible:z-[1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white',
                         timeIndex != 0 &&
                           (timeIndex % 4 == 0
                             ? 'border-t border-zinc-600'

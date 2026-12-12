@@ -5,6 +5,7 @@ import { expect, test, type Browser } from '@playwright/test';
 import { createClient } from '@libsql/client';
 import { E2E_DB_FILE } from './env';
 import { oracleSlot } from '../src/lib/test/temporalOracle';
+import { nameFormOpened } from './helpers/db';
 import { CdpTouch, cell, centerOf, isTouchProject, mouseDrag, stableCenter } from './helpers/input';
 
 async function db() {
@@ -62,8 +63,9 @@ test('availability recorded in one zone shows at the same instants in another', 
   const p = await recorder.newPage();
   await p.goto(`/e/${id}`);
   await p.getByRole('button', { name: 'Record availability' }).click();
+  await nameFormOpened(p);
   await p.getByPlaceholder('Your name').fill('Ana');
-  await p.locator('form[action="?/addUser"] button[type="submit"]').click();
+  await p.getByRole('button', { name: 'Continue' }).click();
   await expect(cell(p, 0, 0)).toBeVisible();
   await expect(cell(p, 0, 0)).toHaveAttribute('aria-label', 'Jan 4 8:30 PM');
 

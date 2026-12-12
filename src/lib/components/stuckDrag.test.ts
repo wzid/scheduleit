@@ -24,8 +24,6 @@ function grid() {
   const r = render(DayTimeRange, {
     users: [],
     recording: true,
-    saveAvailability: () => {},
-    cancel: () => {},
     startTime: 9,
     endTime: 11,
     activeUserId: null,

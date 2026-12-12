@@ -24,7 +24,7 @@ export const eventSchema = z
       .string()
       .trim()
       .regex(/^[a-zA-Z0-9_-]*$/, 'Only letters, numbers, dashes, and underscores!')
-      .max(30, 'ID must be 30 characters or less'),
+      .max(30, 'Use 30 characters or fewer.'),
     name: z.string().trim().min(1, 'Please enter an event name.'),
     dateType: z.enum(['dates', 'days']),
     timeZone: z.string().refine((tz) => tz === '' || isTimeZone(tz), 'Unknown time zone.'),
@@ -51,6 +51,12 @@ export const eventSchema = z
     path: ['days'],
     message: 'Please select at least one day.'
   });
+
+/** Someone answering an event. */
+export const personSchema = z.object({
+  name: z.string().trim().min(1, 'Enter your name.').max(15, 'Use 15 characters or fewer.'),
+  password: z.string().trim()
+});
 
 /** Availability is one run of 0/1 per event day, one digit per 15 minutes, joined by commas. */
 export function isAvailabilityFor(

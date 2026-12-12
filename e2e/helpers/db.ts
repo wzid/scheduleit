@@ -65,9 +65,18 @@ export async function openHydrated(page: Page, path: string) {
   await page.waitForFunction(() => document.documentElement.dataset.hydrated === 'true');
 }
 
+/** The form slides open in 100 ms; a click during that can land where the button isn't yet. */
+export async function nameFormOpened(page: Page) {
+  await page.getByPlaceholder('Your name').evaluate(async (input) => {
+    const panel = input.closest('form')!.parentElement!.parentElement!;
+    await Promise.all(panel.getAnimations().map((a) => a.finished));
+  });
+}
+
 export async function startRecording(page: Page, name: string) {
   await page.getByRole('button', { name: 'Record availability' }).click();
+  await nameFormOpened(page);
   await page.getByPlaceholder('Your name').fill(name);
-  await page.locator('form[action="?/addUser"] button[type="submit"]').click();
+  await page.getByRole('button', { name: 'Continue' }).click();
   await cell(page, 0, 0).waitFor();
 }

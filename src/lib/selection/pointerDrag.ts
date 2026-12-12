@@ -17,6 +17,8 @@ export interface PointerDragTarget<C> {
    * the top/bottom edge, and ignore cells that belong to another surface.
    */
   tall?: boolean;
+  /** Pixels at the top/bottom of the screen where something (a sticky bar) lies over the surface. */
+  covered?(surface: Element): { top: number; bottom: number };
   /** Map an element under the pointer to a cell, or null if it isn't one. */
   hit(el: Element | null): C | null;
   start(cell: C): void;
@@ -62,8 +64,22 @@ export function createPointerDrag<C>(
     target.end(commit);
   };
 
+  /** The part of the screen where the surface can be seen. */
+  const visible = () => {
+    const covered = (surface && target.covered?.(surface)) ?? { top: 0, bottom: 0 };
+    return { top: covered.top, bottom: window.innerHeight - covered.bottom };
+  };
+
   const track = () => {
-    const el = elementFromPoint(point.x, point.y);
+    // over a bar that lies on top of the surface, use the nearest slot that can be seen
+    const { top, bottom } = visible();
+    const y =
+      point.y < top
+        ? top + 1
+        : point.y >= bottom && bottom < window.innerHeight
+          ? bottom - 1
+          : point.y;
+    const el = elementFromPoint(point.x, y);
     // Phones stack the days in blocks of 3: drifting into the block below must not count.
     if (target.tall && surface && el && !surface.contains(el)) return;
     const cell = target.hit(el);
@@ -75,12 +91,13 @@ export function createPointerDrag<C>(
   const scrollTick = () => {
     frame = 0;
     if (pointerId === null || !surface) return;
-    const step = autoScrollStep(
-      point.y,
-      startY,
-      window.innerHeight,
-      surface.getBoundingClientRect()
-    );
+    const { top, bottom } = visible();
+    const box = surface.getBoundingClientRect();
+    const y = Math.max(top, Math.min(bottom - 1, point.y));
+    const step = autoScrollStep(y - top, startY - top, bottom - top, {
+      top: box.top - top,
+      bottom: box.bottom - top
+    });
     if (step === 0) {
       atEdgeSince = null;
       return; // the next move restarts it

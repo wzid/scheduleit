@@ -1,59 +1,63 @@
 import { db } from '$lib/db';
 import { events, users } from '$lib/db/schema';
-import { isAvailabilityFor } from '$lib/schemas';
+import { isAvailabilityFor, personSchema } from '$lib/schemas';
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
+import { hash } from 'argon2';
 import { isAuthenticated } from '../utils';
 import { isRateLimited, limiters, RATE_LIMIT_ERROR } from '$lib/ratelimit';
 
+const refuse = (status: number, error: string) => json({ success: false, error }, { status });
+
+/**
+ * Save someone's times. With `userId`: change that person's times. With `name` instead: add that
+ * person together with their times, so nobody is on the list before they have answered.
+ */
 export const POST: RequestHandler = async ({ request }) => {
-  const { eventId, userId, availability, password } = await request.json();
+  const { eventId, userId, name, availability, password } = await request.json();
 
-  if (!eventId || !userId || !availability) {
-    return json(
-      {
-        success: false,
-        error: 'Invalid parameters'
-      },
-      { status: 400 }
-    );
+  if (!eventId || !(userId || name) || !availability) {
+    return refuse(400, 'Invalid parameters');
   }
 
-  if (await isRateLimited(limiters.recordAvailability, request, 'record_availability')) {
-    return json(
-      {
-        success: false,
-        error: RATE_LIMIT_ERROR
-      },
-      { status: 429 }
-    );
-  }
+  const limited = userId
+    ? await isRateLimited(limiters.recordAvailability, request, 'record_availability')
+    : await isRateLimited(limiters.addUser, request, 'add_user');
+  if (limited) return refuse(429, RATE_LIMIT_ERROR);
 
-  if (!(await isAuthenticated(userId, password))) {
-    return json(
-      {
-        success: false,
-        error: 'Invalid user ID or password'
-      },
-      { status: 401 }
-    );
+  if (userId && !(await isAuthenticated(userId, password))) {
+    return refuse(401, 'Invalid user ID or password');
   }
 
   const event = await db.query.events.findFirst({ where: eq(events.id, eventId) });
   if (!event || !isAvailabilityFor(event, availability)) {
-    return json(
-      {
-        success: false,
-        error: 'This does not match the event. Please reload the page.'
-      },
-      { status: 400 }
-    );
+    return refuse(400, 'This does not match the event. Please reload the page.');
   }
 
-  await db
-    .update(users)
-    .set({ availability })
-    .where(and(eq(users.eventId, eventId), eq(users.id, userId)));
+  if (userId) {
+    await db
+      .update(users)
+      .set({ availability })
+      .where(and(eq(users.eventId, eventId), eq(users.id, userId)));
+    return json({ success: true });
+  }
 
-  return json({ success: true });
+  const person = personSchema.safeParse({ name, password: password ?? '' });
+  if (!person.success) return refuse(400, person.error.issues[0].message);
+
+  const taken = await db.query.users.findFirst({
+    where: and(eq(users.eventId, eventId), eq(users.name, person.data.name))
+  });
+  if (taken) return refuse(409, `${person.data.name} has already answered.`);
+
+  const [user] = await db
+    .insert(users)
+    .values({
+      eventId,
+      name: person.data.name,
+      password: person.data.password ? await hash(person.data.password) : null,
+      availability
+    })
+    .returning({ id: users.id });
+  return json({ success: true, userId: user.id });
 };

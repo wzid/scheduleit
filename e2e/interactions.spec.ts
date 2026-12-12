@@ -29,7 +29,7 @@ test.describe('recording availability', () => {
   test('a background data refresh does not wipe what was just selected', async ({ page }) => {
     const { id } = await seedEvent();
     await openHydrated(page, `/e/${id}`);
-    // Adding a user makes the form library refetch the page data. Make that slow, like a phone network.
+    // Saving refetches the page data. Make that slow, like a phone network.
     let refreshed = false;
     await page.route('**/__data.json*', async (route) => {
       await new Promise((r) => setTimeout(r, 1500));
@@ -39,6 +39,8 @@ test.describe('recording availability', () => {
       if (r.url().includes('__data.json')) refreshed = true;
     });
     await startRecording(page, 'Ana');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await page.getByRole('button', { name: "Edit Ana's availability" }).click();
     await dragFirstFour(page);
     await expect(selected(page)).toHaveCount(4);
     await expect.poll(() => refreshed, { timeout: 6000 }).toBe(true);
@@ -72,9 +74,7 @@ test.describe('recording availability', () => {
     expect(uncaught).toEqual([]);
   });
 
-  test('switching to another person mid-edit loads that person, not the previous one', async ({
-    page
-  }) => {
+  test('switching to another person loads that person, not the previous one', async ({ page }) => {
     const { id } = await seedEvent({
       users: [
         { name: 'Alfa', availability: '11110000,00000000,00000000' },
@@ -100,6 +100,7 @@ test.describe('recording availability', () => {
     await cell(page, 2, 5).click();
     await expect(selected(page)).toHaveCount(3);
     await page.getByRole('button', { name: 'Cancel' }).click();
+    await page.getByRole('button', { name: 'Discard' }).click();
     await edit.click();
     await expect(selected(page)).toHaveCount(2);
   });
@@ -141,8 +142,8 @@ test('a quick drag that ends near the screen edge does not scroll past where it 
   await startRecording(page, 'Ana');
   const grid = page.getByTestId('slot-grid').first();
   await stableCenter(cell(page, 0, 0));
-  // put a slot 25px above the bottom edge, inside the auto-scroll zone
-  const height = page.viewportSize()!.height;
+  // put a slot 25px above the bottom edge (the bar with Save), inside the auto-scroll zone
+  const height = (await page.getByRole('region', { name: 'Your times' }).boundingBox())!.y;
   const top = (await grid.boundingBox())!.y;
   const target = Math.floor((height - 25 - top) / 10);
   const from = await centerOf(cell(page, 0, target - 8));

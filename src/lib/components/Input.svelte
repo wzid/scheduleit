@@ -8,6 +8,9 @@
     className?: string | undefined;
     size?: 'md' | 'lg';
     type?: 'text' | 'password';
+    /** Spoken name, for fields whose only visible text is the placeholder. */
+    label?: string;
+    ref?: HTMLInputElement | null;
   }
 
   let {
@@ -16,7 +19,9 @@
     value = $bindable(),
     className = undefined,
     size = 'md',
-    type = 'text'
+    type = 'text',
+    label = undefined,
+    ref = $bindable(null)
   }: Props = $props();
 
   let sizes = {
@@ -31,6 +36,8 @@
   {/if}
   <input
     bind:value
+    bind:this={ref}
+    aria-label={label}
     class={cn(
       sizes[size],
       'w-full rounded-lg bg-zinc-800/80 px-3 py-1 text-white ring-peach-300 placeholder:text-zinc-500 focus:ring-1 focus-visible:outline-none'

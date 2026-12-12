@@ -3,11 +3,11 @@
   import {
     Button,
     Calendar,
-    Combobox,
     Input,
     Meta,
     Select,
     TimeRangeSlider,
+    TimeZonePicker,
     DaySelector
   } from '$lib';
   import type { CalendarValue } from '@melt-ui/svelte';
@@ -20,8 +20,9 @@
   import { dev } from '$app/environment';
   import { goto } from '$app/navigation';
 
-  const tzOptions = Intl.supportedValuesOf('timeZone');
   const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  // the visitor's own zone can be missing from the list (UTC, or a newer city name)
+  const timeZones = [...new Set([...Intl.supportedValuesOf('timeZone'), 'UTC', userTz])];
   const dateTypeOptions = ['Specific dates', 'Days of the week'];
 
   const selectedDateType = writable({ label: dateTypeOptions[0], value: dateTypeOptions[0] });
@@ -94,7 +95,7 @@
 <form use:enhance method="POST" class="space-y-6">
   <!-- Event name -->
   <div>
-    <Input bind:value={$form.name} size="lg" placeholder="Your event name..." />
+    <Input bind:value={$form.name} size="lg" placeholder="Your event name..." label="Event name" />
     {#if $errors.name}<p data-invalid class="invalid">{$errors.name}</p>{/if}
   </div>
   <!-- Date type and time zone -->
@@ -105,7 +106,7 @@
     </div>
     <div class="space-y-2">
       <h2>Time Zone</h2>
-      <Combobox selected={selectedTz} options={tzOptions} />
+      <TimeZonePicker selected={selectedTz} {timeZones} />
       {#if $errors.timeZone}<p data-invalid class="invalid">{$errors.timeZone}</p>{/if}
     </div>
   </div>
@@ -152,15 +153,15 @@
         {#if $errors.endTime}<p data-invalid class="invalid">{$errors.endTime}</p>{/if}
         <TimeRangeSlider value={timeRange} />
       </div>
-      <!-- Custom Slug -->
+      <!-- Custom link -->
       <div class="space-y-2">
         <div>
-          <h2>Custom Slug</h2>
+          <h2>Custom Link</h2>
           <p class="text-sm text-zinc-500">
-            Example: scheduleit.now/e/{$form.id.trim() || '[slug]'}
+            scheduleit.now/e/{$form.id.trim() || 'your-link'}
           </p>
         </div>
-        <Input bind:value={$form.id} placeholder="Your custom slug (optional)" />
+        <Input bind:value={$form.id} placeholder="your-link (optional)" label="Custom link" />
         {#if $errors.id}<p data-invalid class="invalid">{$errors.id}</p>{/if}
       </div>
       <img
