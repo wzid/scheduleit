@@ -53,6 +53,7 @@ export interface EventGrid {
 
 const WEEKDAYS: DayAbbreviation[] = ['Su', 'M', 'T', 'W', 'Th', 'F', 'Sa']; // Date#getUTCDay order
 const pad = (n: number) => String(n).padStart(2, '0');
+const SLOT_MS = 15 * 60 * 1000;
 
 // ---------------------------------------------------------------------------
 // zone primitives (Intl only)
@@ -100,6 +101,17 @@ export function offsetMs(instant: Date | number, timeZone: string): number {
   return asUtc - Math.floor(t / 1000) * 1000;
 }
 
+const DAY_MS = 864e5;
+
+/**
+ * The zone's offset if it is the same all the way from `from` to `to`, else null.
+ * Only for windows of a few days: no zone changes its offset twice that quickly.
+ */
+function steadyOffset(from: number, to: number, timeZone: string): number | null {
+  const offset = offsetMs(from, timeZone);
+  return offset === offsetMs(to, timeZone) ? offset : null;
+}
+
 /**
  * The instant at which the wall clock in `timeZone` reads the given time.
  * For a wall time skipped by DST this returns the instant just after the gap
@@ -127,9 +139,11 @@ export function fromZonedWallTime(
 
 export function addDays(date: string, n: number): string {
   const [y, m, d] = date.split('-').map(Number);
-  const t = new Date(Date.UTC(y, m - 1, d + n));
-  return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`;
+  return utcDate(new Date(Date.UTC(y, m - 1, d + n)));
 }
+
+const utcDate = (t: Date) =>
+  `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`;
 
 export function weekdayOf(date: string): DayAbbreviation {
   const [y, m, d] = date.split('-').map(Number);
@@ -187,7 +201,15 @@ export function eventSlotInstant(
   return fromZonedWallTime(day, Math.floor(inDay / 60), inDay % 60, eventTimeZone);
 }
 
-function slotInfo(instant: Date, timeZone: string): SlotInfo {
+function slotInfo(instant: Date, timeZone: string, offset: number | null = null): SlotInfo {
+  if (offset !== null) {
+    const wall = new Date(instant.getTime() + offset);
+    return {
+      date: utcDate(wall),
+      time: `${wall.getUTCHours()}:${pad(wall.getUTCMinutes())}`,
+      weekday: WEEKDAYS[wall.getUTCDay()]
+    };
+  }
   const p = zonedParts(instant, timeZone);
   const date = `${p.year}-${pad(p.month)}-${pad(p.day)}`;
   return { date, time: `${p.hour}:${pad(p.minute)}`, weekday: weekdayOf(date) };
@@ -203,22 +225,43 @@ export function buildEventGrid(input: EventGridInput): EventGrid {
       : timeline.days.map((day) => nextOccurrence(day, now, eventTimeZone));
   const slotCount = windowHours(startTime, endTime) * 4;
 
-  const instants = eventDates.map((date) =>
-    Array.from({ length: slotCount }, (_, t) => eventSlotInstant(date, startTime, t, eventTimeZone))
-  );
-  const endInstants = eventDates.map((date) =>
-    eventSlotInstant(date, startTime, slotCount, eventTimeZone)
-  );
+  // Asking Intl about every slot is by far the slowest part of a big grid. Away from a DST change
+  // a whole column shares one offset per zone, so ask once per column and do the rest with plain
+  // arithmetic. Columns near a change go slot by slot.
+  const columns = eventDates.map((date) => {
+    const [y, m, d] = date.split('-').map(Number);
+    const wall = Date.UTC(y, m - 1, d, startTime);
+    const wallEnd = wall + slotCount * SLOT_MS;
+    const eventOffset = steadyOffset(wall - 1.5 * DAY_MS, wallEnd + 1.5 * DAY_MS, eventTimeZone);
+    const instants = Array.from({ length: slotCount + 1 }, (_, t) =>
+      eventOffset === null
+        ? eventSlotInstant(date, startTime, t, eventTimeZone)
+        : new Date(wall + t * SLOT_MS - eventOffset)
+    );
+    const end = instants.pop()!;
+    const viewerOffset =
+      viewerTimeZone === eventTimeZone
+        ? eventOffset
+        : steadyOffset(instants[0].getTime(), end.getTime(), viewerTimeZone);
+    return { instants, end, eventOffset, viewerOffset };
+  });
+  const instants = columns.map((column) => column.instants);
 
   // One set of row labels only works if viewer-minus-event offset is the same
   // for every slot of every column. Otherwise (a DST change inside the grid
   // for one of the two zones) show the event's own wall-clock times.
   const offsets = new Set<number>();
-  instants.forEach((column, d) => {
-    for (const instant of [...column, endInstants[d]]) {
-      offsets.add(offsetMs(instant, viewerTimeZone) - offsetMs(instant, eventTimeZone));
+  if (viewerTimeZone !== eventTimeZone) {
+    for (const { instants, end, eventOffset, viewerOffset } of columns) {
+      if (eventOffset !== null && viewerOffset !== null) {
+        offsets.add(viewerOffset - eventOffset);
+        continue;
+      }
+      for (const instant of [...instants, end]) {
+        offsets.add(offsetMs(instant, viewerTimeZone) - offsetMs(instant, eventTimeZone));
+      }
     }
-  });
+  }
   const inViewerZone = viewerTimeZone !== eventTimeZone && offsets.size <= 1;
   const displayTimeZone = inViewerZone ? viewerTimeZone : eventTimeZone;
 
@@ -229,8 +272,9 @@ export function buildEventGrid(input: EventGridInput): EventGrid {
     const slots = eventDates.map((date, d) =>
       timeSlots.map((time, t) => {
         const minutes = startTime * 60 + t * 15;
-        const day = addDays(date, Math.floor(minutes / 1440));
-        return { date: day, time, weekday: isDaysTimeline ? timeline.days[d] : weekdayOf(day) };
+        const day = minutes < 1440 ? date : addDays(date, Math.floor(minutes / 1440));
+        const weekday = isDaysTimeline ? timeline.days[d] : weekdayOf(day);
+        return { date: day, time, weekday };
       })
     );
     return {
@@ -244,8 +288,10 @@ export function buildEventGrid(input: EventGridInput): EventGrid {
     };
   }
 
-  const slots = instants.map((column) => column.map((i) => slotInfo(i, viewerTimeZone)));
-  const end = slotInfo(endInstants[0], viewerTimeZone).time;
+  const slots = columns.map(({ instants, viewerOffset }) =>
+    instants.map((i) => slotInfo(i, viewerTimeZone, viewerOffset))
+  );
+  const end = columns.length ? slotInfo(columns[0].end, viewerTimeZone).time : '0:00';
   return {
     displayTimeZone,
     columns: slots.map((column) => (isDaysTimeline ? column[0].weekday : column[0].date)),
@@ -271,14 +317,12 @@ export function formatTime(time: string): string {
   return `${displayHour}:${minute.toString().padStart(2, '0')} ${period}`;
 }
 
+const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+
 /** 'YYYY-MM-DD' -> 'Jan 4' (the date itself; no zone conversion). */
 export function formatColumnDate(dateString: string): string {
-  const [y, m, d] = dateString.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC'
-  });
+  const [, m, d] = dateString.split('-').map(Number);
+  return `${MONTHS[m - 1]} ${d}`;
 }
 
 /** Tooltip text for one slot, e.g. "Jan 4 9:15 AM" or "Monday 9:15 AM", in the display zone. */
