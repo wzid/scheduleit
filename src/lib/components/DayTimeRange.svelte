@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { browser } from '$app/environment';
   import { untrack } from 'svelte';
   import { writable, get } from 'svelte/store';
   import { DAYS_OF_THE_WEEK, type DayAbbreviation, type User } from '$lib/constants';
@@ -28,12 +29,18 @@
       | { type: 'days'; days: Array<DayAbbreviation> }
       | { type: 'dates'; dates: Array<string> };
     timeZone: string;
+    /** What the server could guess about the visitor, for the HTML it sends before JS runs. */
+    visitor?: { timeZone: string | null; isPhone: boolean };
   }
 
-  let { users, recording, startTime, endTime, activeUserId, timeline, timeZone }: Props = $props();
+  let { users, recording, startTime, endTime, activeUserId, timeline, timeZone, visitor }: Props =
+    $props();
 
-  // Get the user's local timezone
-  const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  // The user's time zone. On the server Intl would report the server's own zone (UTC), so use
+  // the guess, or else show the event's own times.
+  const localTimeZone = browser
+    ? Intl.DateTimeFormat().resolvedOptions().timeZone
+    : (visitor?.timeZone ?? timeZone);
 
   const eventGrid = buildEventGrid({
     startTime,
@@ -50,7 +57,7 @@
 
   // if the window width is less than 768px, we want to return 4
   // otherwise, we want to return 7
-  let chunkSize = $derived((innerWidth.current ?? 1080) < 768 ? 3 : 7);
+  let chunkSize = $derived((innerWidth.current ?? (visitor?.isPhone ? 400 : 1080)) < 768 ? 3 : 7);
 
   function getChunkedDays(): Array<Array<DayAbbreviation | string>> {
     // split the days into chunks of 7

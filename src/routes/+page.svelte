@@ -124,7 +124,7 @@
           <h2>Days Available</h2>
           <p class="text-sm text-zinc-500">What days might work?</p>
         </div>
-        {#if $errors._errors}<p class="invalid">{$errors._errors[0]}</p>{/if}
+        {#if $errors.days?._errors}<p class="invalid">{$errors.days._errors[0]}</p>{/if}
         <DaySelector value={days} />
         <img
           alt="Stickman with a text bubble: That sounds like a great idea"
@@ -145,6 +145,7 @@
           </div>
           <span class="font-medium">{timeRangeValue[0]} - {timeRangeValue[1]}</span>
         </div>
+        {#if $errors.endTime}<p class="invalid">{$errors.endTime}</p>{/if}
         <TimeRangeSlider value={timeRange} />
       </div>
       <!-- Custom Slug -->

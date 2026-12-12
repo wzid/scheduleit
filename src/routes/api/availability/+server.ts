@@ -1,5 +1,6 @@
 import { db } from '$lib/db';
-import { users } from '$lib/db/schema';
+import { events, users } from '$lib/db/schema';
+import { isAvailabilityFor } from '$lib/schemas';
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
 import { isAuthenticated } from '../utils';
@@ -35,6 +36,17 @@ export const POST: RequestHandler = async ({ request }) => {
         error: 'Invalid user ID or password'
       },
       { status: 401 }
+    );
+  }
+
+  const event = await db.query.events.findFirst({ where: eq(events.id, eventId) });
+  if (!event || !isAvailabilityFor(event, availability)) {
+    return json(
+      {
+        success: false,
+        error: 'This does not match the event. Please reload the page.'
+      },
+      { status: 400 }
     );
   }
 

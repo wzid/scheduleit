@@ -158,7 +158,8 @@ export function shiftColumns(timeline: Timeline, dayShift: number): string[] {
 // the grid
 
 /** Number of hours the event window spans (a 0-24 or 9-9 window is a full day). */
-const windowHours = (start: number, end: number) => (end > start ? end - start : end + 24 - start);
+export const windowHours = (start: number, end: number) =>
+  end > start ? end - start : end + 24 - start;
 
 // Generate 'H:MM' wall-clock slots between start and end hour
 export function generateTimeSlots(start: number, end: number): string[] {

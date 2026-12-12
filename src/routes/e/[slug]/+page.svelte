@@ -376,6 +376,7 @@
         ? { type: 'days', days: event.days ?? [] }
         : { type: 'dates', dates: event.dates ?? [] }}
       timeZone={event.timeZone}
+      visitor={data.visitor}
     />
   </div>
 </div>

@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { setError, superValidate } from 'sveltekit-superforms/server';
 import { zod } from 'sveltekit-superforms/adapters';
 import { hash } from 'argon2';
+import { isTimeZone } from '$lib/schemas';
 import { isRateLimited, limiters, RATE_LIMIT_ERROR } from '$lib/ratelimit';
 
 const addUserSchema = z.object({
@@ -18,7 +19,7 @@ const addUserSchema = z.object({
   password: z.string().trim()
 });
 
-export async function load({ params }: { params: { slug: string } }) {
+export async function load({ params, request }: { params: { slug: string }; request: Request }) {
   const addUserForm = await superValidate(zod(addUserSchema));
 
   const event = await db.query.events.findFirst({ where: eq(events.id, params.slug) });
@@ -36,7 +37,14 @@ export async function load({ params }: { params: { slug: string } }) {
     .from(users)
     .where(eq(users.eventId, params.slug));
 
-  return { addUserForm, event, users: eventUsers };
+  // Best guesses for the first paint only; the browser's own values take over once it runs.
+  const visitorTimeZone = request.headers.get('x-vercel-ip-timezone');
+  const visitor = {
+    timeZone: visitorTimeZone && isTimeZone(visitorTimeZone) ? visitorTimeZone : null,
+    isPhone: /Mobi/i.test(request.headers.get('user-agent') ?? '')
+  };
+
+  return { addUserForm, event, users: eventUsers, visitor };
 }
 
 export const actions = {
