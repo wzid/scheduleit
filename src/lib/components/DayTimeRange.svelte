@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { writable, get } from 'svelte/store';
   import { DAYS_OF_THE_WEEK, type DayAbbreviation, type User } from '$lib/constants';
   import { shadeGradient, cn } from '$lib/utils';
@@ -74,8 +75,9 @@
   // Initialize from active user's availability if it exists
   $effect(() => {
     if (activeUserId && recording) {
-      // Find the active user and set their availability
-      const activeUser = users.find((user) => user.id === activeUserId);
+      // Find the active user and set their availability. `users` is untracked: it is replaced
+      // whenever page data is refetched, which must not overwrite an edit in progress.
+      const activeUser = untrack(() => users.find((user) => user.id === activeUserId));
       if (activeUser?.availability) {
         const dayAvailabilities = activeUser.availability.split(',');
         const newSelectedSlots = days.map((_, dayIndex) => {
@@ -134,6 +136,7 @@
   let dragSnapshot: RectDrag | null = null;
 
   const dragger = createPointerDrag<[number, number]>({
+    tall: true,
     hit(el) {
       const cellEl = el?.closest?.('[data-day-index]');
       if (!cellEl) return null;

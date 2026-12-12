@@ -9,7 +9,14 @@
 // Scrolling is controlled with CSS touch-action on the drag surface, not with
 // preventDefault: touch-action: none for the 2-D grid, pan-y for the day row.
 
+import { autoScrollStep } from './autoScroll';
+
 export interface PointerDragTarget<C> {
+  /**
+   * The surface can be taller than the screen: scroll the page when the pointer is held near
+   * the top/bottom edge, and ignore cells that belong to another surface.
+   */
+  tall?: boolean;
   /** Map an element under the pointer to a cell, or null if it isn't one. */
   hit(el: Element | null): C | null;
   start(cell: C): void;
@@ -38,12 +45,44 @@ export function createPointerDrag<C>(
 ) {
   let pointerId: number | null = null;
   let last: C | null = null;
+  let surface: Element | null = null; // the element the drag began on
+  let startY = 0;
+  let point = { x: 0, y: 0 };
+  let frame = 0;
 
   const finish = (commit: boolean) => {
     if (pointerId === null) return;
     pointerId = null;
     last = null;
+    surface = null;
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
     target.end(commit);
+  };
+
+  const track = () => {
+    const el = elementFromPoint(point.x, point.y);
+    // Phones stack the days in blocks of 3: drifting into the block below must not count.
+    if (target.tall && surface && el && !surface.contains(el)) return;
+    const cell = target.hit(el);
+    if (cell === null || cell === last) return;
+    last = cell;
+    target.move(cell);
+  };
+
+  const scrollTick = () => {
+    frame = 0;
+    if (pointerId === null || !surface) return;
+    const step = autoScrollStep(
+      point.y,
+      startY,
+      window.innerHeight,
+      surface.getBoundingClientRect()
+    );
+    if (step === 0) return; // the next move restarts it
+    window.scrollBy({ top: step, behavior: 'instant' });
+    track();
+    frame = requestAnimationFrame(scrollTick);
   };
 
   return {
@@ -61,6 +100,9 @@ export function createPointerDrag<C>(
       e.preventDefault(); // no text selection, no compat mouse events
       pointerId = e.pointerId;
       last = cell;
+      surface = e.currentTarget as Element | null;
+      startY = e.clientY;
+      point = { x: e.clientX, y: e.clientY };
       try {
         (e.currentTarget as Element | null)?.setPointerCapture?.(e.pointerId);
       } catch {
@@ -78,10 +120,9 @@ export function createPointerDrag<C>(
         finish(true);
         return;
       }
-      const cell = target.hit(elementFromPoint(e.clientX, e.clientY));
-      if (cell === null || cell === last) return;
-      last = cell;
-      target.move(cell);
+      point = { x: e.clientX, y: e.clientY };
+      track();
+      if (target.tall && !frame) frame = requestAnimationFrame(scrollTick);
     },
 
     up(e: PointerLike) {
