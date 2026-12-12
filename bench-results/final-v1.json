@@ -1,0 +1,1536 @@
+{
+ "meta": {
+  "started": "2026-12-12T18:49:38.055Z",
+  "command": "--targets old=9bf0482,before=4ca780d,after=b3f32b8 --rounds 3 --profiles phone --out bench-results/final-v1.json",
+  "cpu": "Apple M5",
+  "cores": 10,
+  "os": "darwin 27.0.0",
+  "node": "v20.20.0",
+  "chromium": "160.0.8195.19",
+  "targets": [
+   {
+    "name": "old",
+    "source": "9bf04822cf4ac8cd12ebb752f71adfa366cc2fd7"
+   },
+   {
+    "name": "before",
+    "source": "4ca780d06a34d19381d8824144e2e055eae3cc83"
+   },
+   {
+    "name": "after",
+    "source": "b3f32b88e70b03509e23b0258ed264d2adb3da02"
+   }
+  ],
+  "config": {
+   "BROTLI_QUALITY": 5,
+   "CELL": "[data-slot], [data-day-index], .h-2\\.5.w-20",
+   "DB_LATENCY_MS": 20,
+   "EDIT_CELL": "[data-day-index]",
+   "EVENTS": {
+    "small": {
+     "id": "bench-small",
+     "cells": 96
+    },
+    "heavy": {
+     "id": "bench-heavy",
+     "cells": 1920
+    }
+   },
+   "HOSTS": {
+    "app": "scheduleit.bench",
+    "font": "rsms.me",
+    "analytics": "pa.aelew.dev"
+   },
+   "INITIAL_CWND": 14600,
+   "MAX_CWND": 4194304,
+   "MSS": 1460,
+   "PAGES": {
+    "create": {
+     "path": "/",
+     "kind": "create"
+    },
+    "small": {
+     "path": "/e/bench-small",
+     "kind": "event",
+     "cells": 96
+    },
+    "heavy": {
+     "path": "/e/bench-heavy",
+     "kind": "event",
+     "cells": 1920
+    }
+   },
+   "PROFILES": {
+    "desktop": {
+     "rttMs": 0,
+     "thirdPartyRttMs": 35,
+     "downKbps": "unlimited",
+     "cpuSlowdown": 1,
+     "context": {
+      "viewport": {
+       "width": 1280,
+       "height": 900
+      },
+      "deviceScaleFactor": 1,
+      "isMobile": false,
+      "hasTouch": false
+     }
+    },
+    "phone": {
+     "rttMs": 150,
+     "thirdPartyRttMs": 150,
+     "downKbps": 1638.4,
+     "cpuSlowdown": 4,
+     "context": {
+      "viewport": {
+       "width": 412,
+       "height": 839
+      },
+      "deviceScaleFactor": 2.625,
+      "isMobile": true,
+      "hasTouch": true,
+      "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36"
+     }
+    }
+   },
+   "QUIET_MS": 1000,
+   "REDIS_LATENCY_MS": 20,
+   "SETTLE_TIMEOUT_MS": 45000,
+   "THIRD_PARTY_THINK_MS": 10,
+   "VIEWER_TIME_ZONE": "America/Chicago",
+   "VIEW_CELL": "[data-slot], .h-2\\.5.w-20:not([data-day-index])"
+  },
+  "benchHashes": {
+   "README.md": "685473f950ae86a188a1cd8c679e545fd0e2472e49f7372e4a40dd30c300bcb1",
+   "app-server.mjs": "cc2edd64e6ae89f745b202b3fcf1636b147682092686655df98982c5501df835",
+   "config.mjs": "c2f05f59d8afe59ebc4ae47bd446e20b78a4973bf277b2b5ef97731aad690774",
+   "edge.mjs": "e5a78a00ef833ebd1abff88620527d462e58957182e04674fab2e819f1fc8099",
+   "floor.mjs": "0d748beb9507e3a6f0bbad72cad92c5b3d488077842a04492ab72a0fcae2e5c3",
+   "measure.mjs": "44de3705e8af4eefe6e23bf48b19ac59a2a2c98fa51e8fb66ec5858c6e64b8e6",
+   "network.mjs": "210188824ea61f9ce5c8dff3764414cffec5604eef41f40a244036d5a1cf3adc",
+   "report.mjs": "71618e16f65b1e49374db4e8287e8f325d3b8ecb1a210808162d08f43fa049ca",
+   "run.mjs": "c0f682ce1d42716ce00b5ef0b248b7e3f281c100176afcc4ab6af939fddc3ba4",
+   "seed.mjs": "9218c8dfcfef7a7b2ac2d74ad12f1f46b109c57b591ba6062de315cc62217219",
+   "stubs.mjs": "6c897e26f939473c9a22702804728a0f12787000cb6ba323205186809bfb352d",
+   "targets.mjs": "483009e80759cf86ca022d3e66e2217e2daf5c2c57d81a11731a8110542b4250"
+  },
+  "loadAverage": [
+   2.58,
+   1.25,
+   2.17,
+   1.97
+  ],
+  "finished": "2026-12-12T19:05:12.941Z"
+ },
+ "samples": {
+  "old": {
+   "phone/create/cold/ttfb": [
+    467.30000001192093,
+    463.69999998807907,
+    467
+   ],
+   "phone/create/cold/fcp": [
+    1036,
+    1020,
+    1032
+   ],
+   "phone/create/cold/lcp": [
+    1036,
+    1020,
+    1032
+   ],
+   "phone/create/cold/content": [
+    1031.7000000178814,
+    1013.8000000119209,
+    1026
+   ],
+   "phone/create/cold/hydrated": [
+    1306.0999999940395,
+    1299.4000000059605,
+    1304.5
+   ],
+   "phone/create/cold/load": [
+    5053.300000011921,
+    5039.800000011921,
+    5063.200000017881
+   ],
+   "phone/create/cold/tbt": [
+    19,
+    18,
+    19
+   ],
+   "phone/create/cold/cls": [
+    0.00006018009085253844,
+    0.00006018009085253844,
+    0.00006018009085253844
+   ],
+   "phone/create/cold/mainThreadMs": [
+    174.127,
+    172.204,
+    166.396
+   ],
+   "phone/create/cold/domNodes": [
+    949,
+    949,
+    949
+   ],
+   "phone/create/cold/bytes": [
+    887882,
+    887869,
+    887861
+   ],
+   "phone/create/cold/jsBytes": [
+    104563,
+    104563,
+    104563
+   ],
+   "phone/create/cold/requests": [
+    28,
+    28,
+    28
+   ],
+   "phone/create/cold/dbTrips": [
+    0,
+    0,
+    0
+   ],
+   "phone/create/warm/ttfb": [
+    461.69999998807907,
+    461,
+    463.80000001192093
+   ],
+   "phone/create/warm/fcp": [
+    524,
+    544,
+    528
+   ],
+   "phone/create/warm/lcp": [
+    524,
+    544,
+    528
+   ],
+   "phone/create/warm/content": [
+    518.7999999821186,
+    525,
+    522.4000000059605
+   ],
+   "phone/create/warm/hydrated": [
+    587.7999999821186,
+    612.8000000119209,
+    591.6000000238419
+   ],
+   "phone/create/warm/load": [
+    634.5999999940395,
+    634.0999999940395,
+    637.1000000238419
+   ],
+   "phone/create/warm/tbt": [
+    16,
+    15,
+    15
+   ],
+   "phone/create/warm/cls": [
+    0,
+    0,
+    0
+   ],
+   "phone/create/warm/mainThreadMs": [
+    133.63400000000001,
+    159.727,
+    132.296
+   ],
+   "phone/create/warm/domNodes": [
+    949,
+    949,
+    949
+   ],
+   "phone/create/warm/bytes": [
+    6149,
+    6149,
+    6175
+   ],
+   "phone/create/warm/jsBytes": [
+    0,
+    0,
+    0
+   ],
+   "phone/create/warm/requests": [
+    3,
+    3,
+    3
+   ],
+   "phone/create/warm/dbTrips": [
+    0,
+    0,
+    0
+   ],
+   "phone/create/cold/usable": [
+    1329.4000000059605,
+    1335.7000000178814,
+    1330.800000011921
+   ],
+   "phone/create/warm/usable": [
+    650.0999999940395,
+    654.5,
+    627.2000000178814
+   ],
+   "phone/small/cold/ttfb": [
+    511.7000000178814,
+    510,
+    515.5
+   ],
+   "phone/small/cold/fcp": [
+    1076,
+    1072,
+    1084
+   ],
+   "phone/small/cold/lcp": [
+    1076,
+    1072,
+    1084
+   ],
+   "phone/small/cold/content": [
+    1072.7000000178814,
+    1069.2000000178814,
+    1080.9000000059605
+   ],
+   "phone/small/cold/hydrated": [
+    1237.4000000059605,
+    1229.7000000178814,
+    1241.0999999940395
+   ],
+   "phone/small/cold/load": [
+    5069.200000017881,
+    5071.700000017881,
+    5097.4000000059605
+   ],
+   "phone/small/cold/tbt": [
+    28,
+    24,
+    26
+   ],
+   "phone/small/cold/cls": [
+    0.00014509604043442487,
+    0.00014509604043442487,
+    0.00014509604043442487
+   ],
+   "phone/small/cold/mainThreadMs": [
+    182.773,
+    180.167,
+    184.409
+   ],
+   "phone/small/cold/domNodes": [
+    5006,
+    5006,
+    5006
+   ],
+   "phone/small/cold/bytes": [
+    810072,
+    810006,
+    809918
+   ],
+   "phone/small/cold/jsBytes": [
+    81365,
+    81365,
+    81365
+   ],
+   "phone/small/cold/requests": [
+    27,
+    27,
+    27
+   ],
+   "phone/small/cold/dbTrips": [
+    2,
+    2,
+    2
+   ],
+   "phone/small/warm/ttfb": [
+    502.59999999403954,
+    506.09999999403954,
+    504.09999999403954
+   ],
+   "phone/small/warm/fcp": [
+    572,
+    568,
+    572
+   ],
+   "phone/small/warm/lcp": [
+    572,
+    568,
+    572
+   ],
+   "phone/small/warm/content": [
+    570.0999999940395,
+    566.5999999940395,
+    571.5999999940395
+   ],
+   "phone/small/warm/hydrated": [
+    666.4000000059605,
+    644.8000000119209,
+    668.4000000059605
+   ],
+   "phone/small/warm/load": [
+    672.4000000059605,
+    650.4000000059605,
+    675
+   ],
+   "phone/small/warm/tbt": [
+    24,
+    25,
+    25
+   ],
+   "phone/small/warm/cls": [
+    0,
+    0,
+    0
+   ],
+   "phone/small/warm/mainThreadMs": [
+    170.99,
+    145.854,
+    172.02700000000002
+   ],
+   "phone/small/warm/domNodes": [
+    5006,
+    5006,
+    5006
+   ],
+   "phone/small/warm/bytes": [
+    729,
+    751,
+    729
+   ],
+   "phone/small/warm/jsBytes": [
+    0,
+    0,
+    0
+   ],
+   "phone/small/warm/requests": [
+    2,
+    2,
+    2
+   ],
+   "phone/small/warm/dbTrips": [
+    2,
+    2,
+    2
+   ],
+   "phone/small/cold/usable": [
+    1253.1000000238419,
+    1255,
+    1256.9000000059605
+   ],
+   "phone/small/warm/usable": [
+    666.1000000238419,
+    692.4000000059605,
+    699.8000000119209
+   ],
+   "phone/heavy/cold/ttfb": [
+    697.2000000178814,
+    668.6000000238419,
+    673.5
+   ],
+   "phone/heavy/cold/fcp": [
+    1412,
+    1388,
+    1388
+   ],
+   "phone/heavy/cold/lcp": [
+    1412,
+    1388,
+    1388
+   ],
+   "phone/heavy/cold/content": [
+    1553.1000000238419,
+    1527.4000000059605,
+    1529.0999999940395
+   ],
+   "phone/heavy/cold/hydrated": [
+    2569,
+    2535.7000000178814,
+    2544.5999999940395
+   ],
+   "phone/heavy/cold/load": [
+    5410.300000011921,
+    5406.9000000059605,
+    5406.899999976158
+   ],
+   "phone/heavy/cold/tbt": [
+    939,
+    932,
+    938
+   ],
+   "phone/heavy/cold/cls": [
+    0.00017323344205811487,
+    0.00017323344205811487,
+    0.00017323344205811487
+   ],
+   "phone/heavy/cold/mainThreadMs": [
+    1378.602,
+    1360.587,
+    1370.2810000000002
+   ],
+   "phone/heavy/cold/domNodes": [
+    102424,
+    102424,
+    102424
+   ],
+   "phone/heavy/cold/bytes": [
+    848657,
+    848613,
+    848613
+   ],
+   "phone/heavy/cold/jsBytes": [
+    81365,
+    81365,
+    81365
+   ],
+   "phone/heavy/cold/requests": [
+    27,
+    27,
+    27
+   ],
+   "phone/heavy/cold/dbTrips": [
+    2,
+    2,
+    2
+   ],
+   "phone/heavy/warm/ttfb": [
+    638.4000000059605,
+    640.2999999821186,
+    640
+   ],
+   "phone/heavy/warm/fcp": [
+    740,
+    740,
+    728
+   ],
+   "phone/heavy/warm/lcp": [
+    740,
+    740,
+    728
+   ],
+   "phone/heavy/warm/content": [
+    898.8000000119209,
+    898.7999999821186,
+    899.5
+   ],
+   "phone/heavy/warm/hydrated": [
+    1907.4000000059605,
+    1899.199999988079,
+    1911.7999999821186
+   ],
+   "phone/heavy/warm/load": [
+    1925.2000000178814,
+    1917.199999988079,
+    1930.5999999940395
+   ],
+   "phone/heavy/warm/tbt": [
+    931,
+    924,
+    935
+   ],
+   "phone/heavy/warm/cls": [
+    0,
+    0,
+    0
+   ],
+   "phone/heavy/warm/mainThreadMs": [
+    1313.034,
+    1303.6870000000001,
+    1315.93
+   ],
+   "phone/heavy/warm/domNodes": [
+    102424,
+    102424,
+    102424
+   ],
+   "phone/heavy/warm/bytes": [
+    729,
+    729,
+    729
+   ],
+   "phone/heavy/warm/jsBytes": [
+    0,
+    0,
+    0
+   ],
+   "phone/heavy/warm/requests": [
+    2,
+    2,
+    2
+   ],
+   "phone/heavy/warm/dbTrips": [
+    2,
+    2,
+    2
+   ],
+   "phone/heavy/cold/usable": [
+    2446,
+    2549.7999999821186,
+    2448.5999999940395
+   ],
+   "phone/heavy/warm/usable": [
+    1959.5,
+    1967.5999999940395,
+    1945.4000000059605
+   ],
+   "phone/create/action/createToEvent": [
+    465.5,
+    465.80000001192093,
+    465.90000000596046
+   ],
+   "phone/heavy/action/startEditing": [
+    380.19999998807907,
+    379.2999999821186,
+    385.90000000596046
+   ],
+   "phone/heavy/action/dragCpuPerMove": [
+    6.612424999999999,
+    6.5852000000000075,
+    6.789800000000001
+   ],
+   "phone/heavy/action/dragLatencyMedian": [
+    15.099999994039536,
+    15,
+    15
+   ],
+   "phone/heavy/action/dragLatencyWorst": [
+    22,
+    20.299999982118607,
+    21.400000005960464
+   ],
+   "phone/heavy/action/stopEditing": [
+    642.5999999940395,
+    641.4000000059605,
+    642.7999999821186
+   ],
+   "phone/heavy/action/addPerson": [
+    573.1000000238419,
+    580.4000000059605,
+    572.2000000178814
+   ]
+  },
+  "before": {
+   "phone/create/cold/ttfb": [
+    467.2999999821186,
+    470,
+    464.7000000178814
+   ],
+   "phone/create/cold/fcp": [
+    1032,
+    1024,
+    1020
+   ],
+   "phone/create/cold/lcp": [
+    1032,
+    1024,
+    1020
+   ],
+   "phone/create/cold/content": [
+    1024.5,
+    1020.8000000119209,
+    1015.7000000178814
+   ],
+   "phone/create/cold/hydrated": [
+    1311.5999999940395,
+    1323,
+    1312.800000011921
+   ],
+   "phone/create/cold/load": [
+    5057.399999976158,
+    5060.100000023842,
+    5055.0999999940395
+   ],
+   "phone/create/cold/tbt": [
+    22,
+    21,
+    23
+   ],
+   "phone/create/cold/cls": [
+    0.00006018009085253844,
+    0.00006018009085253844,
+    0.00006018009085253844
+   ],
+   "phone/create/cold/mainThreadMs": [
+    167.524,
+    172.683,
+    172.263
+   ],
+   "phone/create/cold/domNodes": [
+    910,
+    910,
+    910
+   ],
+   "phone/create/cold/bytes": [
+    889222,
+    889312,
+    889164
+   ],
+   "phone/create/cold/jsBytes": [
+    105939,
+    105939,
+    105939
+   ],
+   "phone/create/cold/requests": [
+    24,
+    24,
+    24
+   ],
+   "phone/create/cold/dbTrips": [
+    0,
+    0,
+    0
+   ],
+   "phone/create/warm/ttfb": [
+    460,
+    460.19999998807907,
+    462
+   ],
+   "phone/create/warm/fcp": [
+    524,
+    548,
+    544
+   ],
+   "phone/create/warm/lcp": [
+    524,
+    548,
+    544
+   ],
+   "phone/create/warm/content": [
+    517.8999999761581,
+    546.3000000119209,
+    526.9000000059605
+   ],
+   "phone/create/warm/hydrated": [
+    590.5999999940395,
+    633.5999999940395,
+    618.1999999880791
+   ],
+   "phone/create/warm/load": [
+    633.5999999940395,
+    645.5,
+    634.3000000119209
+   ],
+   "phone/create/warm/tbt": [
+    21,
+    23,
+    21
+   ],
+   "phone/create/warm/cls": [
+    0,
+    0,
+    0
+   ],
+   "phone/create/warm/mainThreadMs": [
+    137.593,
+    164.46,
+    163.055
+   ],
+   "phone/create/warm/domNodes": [
+    910,
+    910,
+    910
+   ],
+   "phone/create/warm/bytes": [
+    5964,
+    5968,
+    5941
+   ],
+   "phone/create/warm/jsBytes": [
+    0,
+    0,
+    0
+   ],
+   "phone/create/warm/requests": [
+    3,
+    3,
+    3
+   ],
+   "phone/create/warm/dbTrips": [
+    0,
+    0,
+    0
+   ],
+   "phone/create/cold/usable": [
+    1338.4000000059605,
+    1341.5999999940395,
+    1342.5
+   ],
+   "phone/create/warm/usable": [
+    651,
+    657.2999999821186,
+    659.5999999940395
+   ],
+   "phone/small/cold/ttfb": [
+    513.2000000178814,
+    512.2000000178814,
+    514.5999999940395
+   ],
+   "phone/small/cold/fcp": [
+    1076,
+    1076,
+    1080
+   ],
+   "phone/small/cold/lcp": [
+    1076,
+    1076,
+    1080
+   ],
+   "phone/small/cold/content": [
+    1072.300000011921,
+    1071.800000011921,
+    1077.3999999761581
+   ],
+   "phone/small/cold/hydrated": [
+    1193.9000000059605,
+    1192,
+    1193.699999988079
+   ],
+   "phone/small/cold/load": [
+    5079.9000000059605,
+    5089.700000017881,
+    5087.799999982119
+   ],
+   "phone/small/cold/tbt": [
+    23,
+    24,
+    26
+   ],
+   "phone/small/cold/cls": [
+    0.00013691371779045761,
+    0.00013691371779045761,
+    0.00013691371779045761
+   ],
+   "phone/small/cold/mainThreadMs": [
+    177.968,
+    181.969,
+    180.082
+   ],
+   "phone/small/cold/domNodes": [
+    4987,
+    4987,
+    4987
+   ],
+   "phone/small/cold/bytes": [
+    799926,
+    799902,
+    799879
+   ],
+   "phone/small/cold/jsBytes": [
+    71460,
+    71460,
+    71460
+   ],
+   "phone/small/cold/requests": [
+    22,
+    22,
+    22
+   ],
+   "phone/small/cold/dbTrips": [
+    2,
+    2,
+    2
+   ],
+   "phone/small/warm/ttfb": [
+    501.69999998807907,
+    506.40000000596046,
+    503.60000002384186
+   ],
+   "phone/small/warm/fcp": [
+    568,
+    584,
+    572
+   ],
+   "phone/small/warm/lcp": [
+    568,
+    584,
+    572
+   ],
+   "phone/small/warm/content": [
+    567.2999999821186,
+    571.3000000119209,
+    569.9000000059605
+   ],
+   "phone/small/warm/hydrated": [
+    663.2999999821186,
+    666.5,
+    667.3000000119209
+   ],
+   "phone/small/warm/load": [
+    669.5,
+    672.6000000238419,
+    673.8000000119209
+   ],
+   "phone/small/warm/tbt": [
+    25,
+    24,
+    26
+   ],
+   "phone/small/warm/cls": [
+    0,
+    0,
+    0
+   ],
+   "phone/small/warm/mainThreadMs": [
+    172.02700000000002,
+    168.82,
+    172.348
+   ],
+   "phone/small/warm/domNodes": [
+    4987,
+    4987,
+    4987
+   ],
+   "phone/small/warm/bytes": [
+    729,
+    729,
+    729
+   ],
+   "phone/small/warm/jsBytes": [
+    0,
+    0,
+    0
+   ],
+   "phone/small/warm/requests": [
+    2,
+    2,
+    2
+   ],
+   "phone/small/warm/dbTrips": [
+    2,
+    2,
+    2
+   ],
+   "phone/small/cold/usable": [
+    1208.0999999940395,
+    1209.4000000059605,
+    1208.2000000178814
+   ],
+   "phone/small/warm/usable": [
+    691.5,
+    668.1000000238419,
+    696.7999999821186
+   ],
+   "phone/heavy/cold/ttfb": [
+    667.1999999880791,
+    673.3000000119209,
+    674.1999999880791
+   ],
+   "phone/heavy/cold/fcp": [
+    1380,
+    1384,
+    1280
+   ],
+   "phone/heavy/cold/lcp": [
+    1380,
+    1384,
+    1280
+   ],
+   "phone/heavy/cold/content": [
+    1520.0999999940395,
+    1526.7000000178814,
+    1423.699999988079
+   ],
+   "phone/heavy/cold/hydrated": [
+    2521.5999999940395,
+    2535.0999999940395,
+    2433.0999999940395
+   ],
+   "phone/heavy/cold/load": [
+    5374.9000000059605,
+    5401.5,
+    5294.300000011921
+   ],
+   "phone/heavy/cold/tbt": [
+    932,
+    938,
+    938
+   ],
+   "phone/heavy/cold/cls": [
+    0.00017680469573738437,
+    0.00017680469573738437,
+    0.00017680469573738437
+   ],
+   "phone/heavy/cold/mainThreadMs": [
+    1360.1570000000002,
+    1366.75,
+    1372.212
+   ],
+   "phone/heavy/cold/domNodes": [
+    102496,
+    102496,
+    102496
+   ],
+   "phone/heavy/cold/bytes": [
+    839365,
+    839253,
+    839249
+   ],
+   "phone/heavy/cold/jsBytes": [
+    71460,
+    71460,
+    71460
+   ],
+   "phone/heavy/cold/requests": [
+    22,
+    22,
+    22
+   ],
+   "phone/heavy/cold/dbTrips": [
+    2,
+    2,
+    2
+   ],
+   "phone/heavy/warm/ttfb": [
+    638.4000000059605,
+    640.5,
+    640.8000000119209
+   ],
+   "phone/heavy/warm/fcp": [
+    724,
+    724,
+    728
+   ],
+   "phone/heavy/warm/lcp": [
+    724,
+    724,
+    728
+   ],
+   "phone/heavy/warm/content": [
+    896,
+    897.6999999880791,
+    901.9000000059605
+   ],
+   "phone/heavy/warm/hydrated": [
+    1902.9000000059605,
+    1906,
+    1904.4000000059605
+   ],
+   "phone/heavy/warm/load": [
+    1922.5999999940395,
+    1925.2999999821186,
+    1924.699999988079
+   ],
+   "phone/heavy/warm/tbt": [
+    935,
+    936,
+    931
+   ],
+   "phone/heavy/warm/cls": [
+    0,
+    0,
+    0
+   ],
+   "phone/heavy/warm/mainThreadMs": [
+    1310.244,
+    1311.094,
+    1311.066
+   ],
+   "phone/heavy/warm/domNodes": [
+    102496,
+    102496,
+    102496
+   ],
+   "phone/heavy/warm/bytes": [
+    730,
+    730,
+    730
+   ],
+   "phone/heavy/warm/jsBytes": [
+    0,
+    0,
+    0
+   ],
+   "phone/heavy/warm/requests": [
+    2,
+    2,
+    2
+   ],
+   "phone/heavy/warm/dbTrips": [
+    2,
+    2,
+    2
+   ],
+   "phone/heavy/cold/usable": [
+    2448.2000000178814,
+    2570.9000000059605,
+    2435.5
+   ],
+   "phone/heavy/warm/usable": [
+    1961.9000000059605,
+    1961.2999999821186,
+    1962.0999999940395
+   ],
+   "phone/create/action/createToEvent": [
+    466.09999999403954,
+    466,
+    466.90000000596046
+   ]
+  },
+  "after": {
+   "phone/create/cold/ttfb": [
+    461.39999997615814,
+    460.69999998807907,
+    462.40000000596046
+   ],
+   "phone/create/cold/fcp": [
+    560,
+    564,
+    568
+   ],
+   "phone/create/cold/lcp": [
+    560,
+    564,
+    568
+   ],
+   "phone/create/cold/content": [
+    557,
+    559.2999999821186,
+    562.6999999880791
+   ],
+   "phone/create/cold/hydrated": [
+    894.7999999821186,
+    890.6999999880791,
+    898
+   ],
+   "phone/create/cold/load": [
+    1443.5999999940395,
+    1441.5999999940395,
+    1446.9000000059605
+   ],
+   "phone/create/cold/tbt": [
+    0,
+    0,
+    0
+   ],
+   "phone/create/cold/cls": [
+    0.00006329242501878831,
+    0.00006329242501878831,
+    0.00006329242501878831
+   ],
+   "phone/create/cold/mainThreadMs": [
+    127.775,
+    128.422,
+    132.33800000000002
+   ],
+   "phone/create/cold/domNodes": [
+    574,
+    574,
+    574
+   ],
+   "phone/create/cold/bytes": [
+    200711,
+    200690,
+    200691
+   ],
+   "phone/create/cold/jsBytes": [
+    59245,
+    59245,
+    59245
+   ],
+   "phone/create/cold/requests": [
+    21,
+    21,
+    21
+   ],
+   "phone/create/cold/dbTrips": [
+    0,
+    0,
+    0
+   ],
+   "phone/create/warm/ttfb": [
+    2.7000000178813934,
+    2.5999999940395355,
+    2.5
+   ],
+   "phone/create/warm/fcp": [
+    60,
+    48,
+    60
+   ],
+   "phone/create/warm/lcp": [
+    60,
+    48,
+    60
+   ],
+   "phone/create/warm/content": [
+    59.400000005960464,
+    55.70000001788139,
+    59.70000001788139
+   ],
+   "phone/create/warm/hydrated": [
+    91.30000001192093,
+    91.40000000596046,
+    91.90000000596046
+   ],
+   "phone/create/warm/load": [
+    455,
+    454.2000000178814,
+    456.09999999403954
+   ],
+   "phone/create/warm/tbt": [
+    0,
+    0,
+    0
+   ],
+   "phone/create/warm/cls": [
+    0,
+    0,
+    0
+   ],
+   "phone/create/warm/mainThreadMs": [
+    98.476,
+    101.366,
+    99.819
+   ],
+   "phone/create/warm/domNodes": [
+    574,
+    574,
+    574
+   ],
+   "phone/create/warm/bytes": [
+    1070,
+    1070,
+    1070
+   ],
+   "phone/create/warm/jsBytes": [
+    0,
+    0,
+    0
+   ],
+   "phone/create/warm/requests": [
+    2,
+    2,
+    2
+   ],
+   "phone/create/warm/dbTrips": [
+    0,
+    0,
+    0
+   ],
+   "phone/create/cold/usable": [
+    913.1000000238419,
+    912.6000000238419,
+    917.5
+   ],
+   "phone/create/warm/usable": [
+    122.40000000596046,
+    119.7999999821186,
+    122.2000000178814
+   ],
+   "phone/small/cold/ttfb": [
+    481.19999998807907,
+    479.40000000596046,
+    480.5
+   ],
+   "phone/small/cold/fcp": [
+    580,
+    580,
+    580
+   ],
+   "phone/small/cold/lcp": [
+    580,
+    580,
+    580
+   ],
+   "phone/small/cold/content": [
+    578.1999999880791,
+    574.0999999940395,
+    575
+   ],
+   "phone/small/cold/hydrated": [
+    923.1999999880791,
+    917.9000000059605,
+    924.4000000059605
+   ],
+   "phone/small/cold/load": [
+    1193.0999999940395,
+    1192.2999999821186,
+    1196.4000000059605
+   ],
+   "phone/small/cold/tbt": [
+    0,
+    0,
+    0
+   ],
+   "phone/small/cold/cls": [
+    0.00014002605195670748,
+    0.00014002605195670748,
+    0.00014002605195670748
+   ],
+   "phone/small/cold/mainThreadMs": [
+    121.37100000000001,
+    119.311,
+    117.91
+   ],
+   "phone/small/cold/domNodes": [
+    1396,
+    1396,
+    1396
+   ],
+   "phone/small/cold/bytes": [
+    156162,
+    156185,
+    156163
+   ],
+   "phone/small/cold/jsBytes": [
+    59245,
+    59245,
+    59245
+   ],
+   "phone/small/cold/requests": [
+    20,
+    20,
+    20
+   ],
+   "phone/small/cold/dbTrips": [
+    1,
+    1,
+    1
+   ],
+   "phone/small/warm/ttfb": [
+    3,
+    2.800000011920929,
+    2.9000000059604645
+   ],
+   "phone/small/warm/fcp": [
+    44,
+    44,
+    44
+   ],
+   "phone/small/warm/lcp": [
+    44,
+    44,
+    44
+   ],
+   "phone/small/warm/content": [
+    490.40000000596046,
+    490.90000000596046,
+    508.90000000596046
+   ],
+   "phone/small/warm/hydrated": [
+    537.6000000238419,
+    537.9000000059605,
+    540.2000000178814
+   ],
+   "phone/small/warm/load": [
+    482.7000000178814,
+    483.2000000178814,
+    485.80000001192093
+   ],
+   "phone/small/warm/tbt": [
+    0,
+    0,
+    0
+   ],
+   "phone/small/warm/cls": [
+    0,
+    0,
+    0
+   ],
+   "phone/small/warm/mainThreadMs": [
+    108.607,
+    111.773,
+    109.21300000000001
+   ],
+   "phone/small/warm/domNodes": [
+    1396,
+    1396,
+    1396
+   ],
+   "phone/small/warm/bytes": [
+    730,
+    752,
+    730
+   ],
+   "phone/small/warm/jsBytes": [
+    0,
+    0,
+    0
+   ],
+   "phone/small/warm/requests": [
+    2,
+    2,
+    2
+   ],
+   "phone/small/warm/dbTrips": [
+    1,
+    1,
+    1
+   ],
+   "phone/small/cold/usable": [
+    926.7000000178814,
+    927.0999999940395,
+    934
+   ],
+   "phone/small/warm/usable": [
+    546.5,
+    545.0999999940395,
+    543.4000000059605
+   ],
+   "phone/heavy/cold/ttfb": [
+    485.19999998807907,
+    484.40000000596046,
+    485
+   ],
+   "phone/heavy/cold/fcp": [
+    712,
+    708,
+    708
+   ],
+   "phone/heavy/cold/lcp": [
+    712,
+    708,
+    708
+   ],
+   "phone/heavy/cold/content": [
+    735.5,
+    735.4000000059605,
+    734.5999999940395
+   ],
+   "phone/heavy/cold/hydrated": [
+    976.5,
+    969.1999999880791,
+    971.8000000119209
+   ],
+   "phone/heavy/cold/load": [
+    1224.5999999940395,
+    1222,
+    1226.800000011921
+   ],
+   "phone/heavy/cold/tbt": [
+    6,
+    8,
+    7
+   ],
+   "phone/heavy/cold/cls": [
+    0.00006329242501878831,
+    0.00006329242501878831,
+    0.00006329242501878831
+   ],
+   "phone/heavy/cold/mainThreadMs": [
+    236.55100000000002,
+    242.018,
+    238.362
+   ],
+   "phone/heavy/cold/domNodes": [
+    22164,
+    22164,
+    22164
+   ],
+   "phone/heavy/cold/bytes": [
+    173741,
+    173781,
+    173782
+   ],
+   "phone/heavy/cold/jsBytes": [
+    59245,
+    59245,
+    59245
+   ],
+   "phone/heavy/cold/requests": [
+    20,
+    20,
+    20
+   ],
+   "phone/heavy/cold/dbTrips": [
+    1,
+    1,
+    1
+   ],
+   "phone/heavy/warm/ttfb": [
+    3.0999999940395355,
+    2.800000011920929,
+    2.800000011920929
+   ],
+   "phone/heavy/warm/fcp": [
+    44,
+    44,
+    44
+   ],
+   "phone/heavy/warm/lcp": [
+    44,
+    44,
+    44
+   ],
+   "phone/heavy/warm/content": [
+    549.6999999880791,
+    531.5,
+    533.5
+   ],
+   "phone/heavy/warm/hydrated": [
+    622.2999999821186,
+    603.7000000178814,
+    606.6999999880791
+   ],
+   "phone/heavy/warm/load": [
+    541.5999999940395,
+    509.59999999403954,
+    511.30000001192093
+   ],
+   "phone/heavy/warm/tbt": [
+    5,
+    6,
+    5
+   ],
+   "phone/heavy/warm/cls": [
+    0,
+    0,
+    0
+   ],
+   "phone/heavy/warm/mainThreadMs": [
+    207.965,
+    190.59400000000002,
+    192.73499999999999
+   ],
+   "phone/heavy/warm/domNodes": [
+    22150,
+    22167,
+    22166
+   ],
+   "phone/heavy/warm/bytes": [
+    730,
+    730,
+    730
+   ],
+   "phone/heavy/warm/jsBytes": [
+    0,
+    0,
+    0
+   ],
+   "phone/heavy/warm/requests": [
+    2,
+    2,
+    2
+   ],
+   "phone/heavy/warm/dbTrips": [
+    1,
+    1,
+    1
+   ],
+   "phone/heavy/cold/usable": [
+    995.3000000119209,
+    997.0999999940395,
+    1013.0999999940395
+   ],
+   "phone/heavy/warm/usable": [
+    649,
+    656.3000000119209,
+    651
+   ],
+   "phone/create/action/createToEvent": [
+    249.2000000178814,
+    249.80000001192093,
+    248.40000000596046
+   ]
+  }
+ },
+ "errors": [
+  "before phone/heavy: page.evaluate: Error: timed out waiting for [data-slot], .h-2\\.5.w-20:not([data-day-index])",
+  "after phone/heavy: page.evaluate: Error: timed out waiting for [data-slot], .h-2\\.5.w-20:not([data-day-index])",
+  "after phone/heavy: page.evaluate: Error: timed out waiting for [data-slot], .h-2\\.5.w-20:not([data-day-index])",
+  "before phone/heavy: page.evaluate: Error: timed out waiting for [data-slot], .h-2\\.5.w-20:not([data-day-index])",
+  "before phone/heavy: page.evaluate: Error: timed out waiting for [data-slot], .h-2\\.5.w-20:not([data-day-index])",
+  "after phone/heavy: page.evaluate: Error: timed out waiting for [data-slot], .h-2\\.5.w-20:not([data-day-index])"
+ ]
+}
