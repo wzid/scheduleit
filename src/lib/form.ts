@@ -45,3 +45,27 @@ async function showFirstError(form: HTMLElement) {
     behavior: 'smooth'
   });
 }
+
+/**
+ * Runs `go`, and answers its first request for `pathname` with `body`, which the server already
+ * sent. SvelteKit fetches page data through window.fetch so that it can be replaced; should that
+ * ever change, the request just goes to the server. Without a `body` nothing is different.
+ */
+export async function answerOnce(pathname: string, body: string | null, go: () => Promise<void>) {
+  const original = window.fetch;
+  const restore = () => {
+    if (window.fetch === patched) window.fetch = original;
+  };
+  const patched: typeof fetch = (input, init) => {
+    const url = new URL(input instanceof Request ? input.url : input, location.href);
+    if (body === null || url.pathname !== pathname) return original(input, init);
+    restore();
+    return Promise.resolve(new Response(body, { headers: { 'content-type': 'application/json' } }));
+  };
+  window.fetch = patched;
+  try {
+    await go();
+  } finally {
+    restore();
+  }
+}

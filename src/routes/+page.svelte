@@ -13,7 +13,7 @@
   import { enhance } from '$app/forms';
   import { goto, preloadCode } from '$app/navigation';
   import { onMount } from 'svelte';
-  import { submitter, type FieldErrors } from '$lib/form';
+  import { answerOnce, submitter, type FieldErrors } from '$lib/form';
   import { toISO, type CalendarDate } from '$lib/time/calendarDates';
   import type { DayAbbreviation } from '$lib/constants';
 
@@ -57,7 +57,8 @@
     onErrors: (next) => (errors = next),
     async onResult(result) {
       if (result.type === 'success' && result.data) {
-        await goto(`/e/${result.data.eventId}`);
+        const { path, pageData } = result.data;
+        await answerOnce(`${path}/__data.json`, pageData, () => goto(path));
       } else if (result.type === 'failure' && result.data?.error) {
         alert(result.data.error);
       } else if (result.type === 'error') {
