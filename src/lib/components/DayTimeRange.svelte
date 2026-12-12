@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from '$lib/components/Icon.svelte';
+  import { check, x } from '$lib/icons';
   import { browser } from '$app/environment';
   import { untrack } from 'svelte';
   import { writable, get } from 'svelte/store';
@@ -8,8 +10,6 @@
   import { buildEventGrid, formatColumnDate, formatTime, weekdayOf } from '$lib/time/eventGrid';
   import { applyRectDrag, beginRectDrag, type RectDrag } from '$lib/selection/rectangle';
   import { createPointerDrag } from '$lib/selection/pointerDrag';
-  import CheckIcon from '@lucide/svelte/icons/check';
-  import XIcon from '@lucide/svelte/icons/x';
   import SlotGrid from './SlotGrid.svelte';
   import { label } from './slotHtml';
 
@@ -404,7 +404,7 @@
         </div>
         {#if details.available.length > 0}
           <div class="flex items-start gap-1">
-            <CheckIcon class="mt-0.5 size-4 shrink-0 text-green-400" />
+            <Icon path={check} class="mt-0.5 size-4 shrink-0 text-green-400" />
             <p class="min-w-0 text-pretty text-zinc-200 [overflow-wrap:anywhere]">
               {details.available.join(', ')}
             </p>
@@ -412,7 +412,7 @@
         {/if}
         {#if details.unavailable.length > 0}
           <div class="flex items-start gap-1">
-            <XIcon class="mt-0.5 size-4 shrink-0 text-red-400" />
+            <Icon path={x} class="mt-0.5 size-4 shrink-0 text-red-400" />
             <p class="min-w-0 text-pretty leading-5 text-zinc-300 [overflow-wrap:anywhere]">
               {details.unavailable.join(', ')}
             </p>

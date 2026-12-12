@@ -1,5 +1,6 @@
 <script lang="ts">
-  import ArrowUpRightIcon from '@lucide/svelte/icons/arrow-up-right';
+  import Icon from '$lib/components/Icon.svelte';
+  import { arrowUpRight } from '$lib/icons';
 </script>
 
 <footer
@@ -18,7 +19,8 @@
     href="https://buymeacoffee.com/cameronkffn"
     target="_blank"
   >
-    If you found this useful, consider supporting us!&nbsp;<ArrowUpRightIcon
+    If you found this useful, consider supporting us!&nbsp;<Icon
+      path={arrowUpRight}
       class="inline size-4"
     />
   </a>

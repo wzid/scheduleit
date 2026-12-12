@@ -1,10 +1,10 @@
 <script lang="ts">
+  import Icon from '$lib/components/Icon.svelte';
+  import { chevronLeft, chevronRight } from '$lib/icons';
   import { createCalendar, melt, type CreateCalendarProps } from '@melt-ui/svelte';
   import { getLocalTimeZone, today, type DateValue } from '@internationalized/date';
   import { onMount } from 'svelte';
   import { cn } from '$lib/utils';
-  import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
-  import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 
   interface Props {
     className?: string | undefined;
@@ -48,13 +48,13 @@
   <div use:melt={$calendar} class={cn(className)}>
     <header>
       <button use:melt={$prevButton} type="button">
-        <ChevronLeftIcon size={24} />
+        <Icon path={chevronLeft} />
       </button>
       <div use:melt={$heading}>
         {$headingValue}
       </div>
       <button use:melt={$nextButton} type="button">
-        <ChevronRightIcon size={24} />
+        <Icon path={chevronRight} />
       </button>
     </header>
     <div>

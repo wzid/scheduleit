@@ -1,8 +1,8 @@
 <script lang="ts">
+  import Icon from '$lib/components/Icon.svelte';
+  import { check, chevronDown } from '$lib/icons';
   import { createSelect, melt, type CreateSelectProps } from '@melt-ui/svelte';
   import { cn } from '$lib/utils';
-  import CheckIcon from '@lucide/svelte/icons/check';
-  import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
   import { fly } from 'svelte/transition';
 
   interface Props {
@@ -77,7 +77,7 @@
     {...{ 'onm-keydown': handleKeydown }}
   >
     {$selectedLabel || placeholder}
-    <ChevronDownIcon class="h-5 w-5" />
+    <Icon path={chevronDown} class="h-5 w-5" />
   </button>
   {#if $open}
     <div
@@ -102,7 +102,7 @@
                 use:melt={$option({ value: item, label: item })}
               >
                 <div class="check {$isSelected(item) ? 'block' : 'hidden'}">
-                  <CheckIcon class="h-4 w-4" />
+                  <Icon path={check} class="h-4 w-4" />
                 </div>
                 {item}
               </div>

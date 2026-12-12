@@ -1,8 +1,6 @@
 <script lang="ts">
-  import ClipboardCopyIcon from '@lucide/svelte/icons/clipboard-copy';
-  import CheckIcon from '@lucide/svelte/icons/check';
-  import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
-  import PencilIcon from '@lucide/svelte/icons/pencil';
+  import Icon from '$lib/components/Icon.svelte';
+  import { check, clipboardCopy, notebookPen, pencil } from '$lib/icons';
   import { flushSync, tick } from 'svelte';
   import { fly, fade, slide } from 'svelte/transition';
   import { shadeGradient } from '$lib/utils';
@@ -272,12 +270,12 @@
 
 <div class="mt-4 flex flex-wrap gap-3">
   <Button onClick={() => leaveEditing(openNameForm)} variant="secondary">
-    <NotebookPenIcon class="mr-2 h-5 w-5" />
+    <Icon path={notebookPen} class="mr-2 h-5 w-5" />
     Record availability
   </Button>
   <div class="relative inline">
     <Button onClick={copyLink} variant="neutral">
-      <ClipboardCopyIcon class="mr-2 h-5 w-5" />
+      <Icon path={clipboardCopy} class="mr-2 h-5 w-5" />
       Copy link
     </Button>
     {#if open}
@@ -287,7 +285,7 @@
       >
         <div class="flex items-center px-3 py-1 text-zinc-300">
           <span>Copied</span>
-          <CheckIcon class="ml-2 h-4 w-4" strokeWidth={3} />
+          <Icon path={check} class="ml-2 h-4 w-4" strokeWidth={3} />
         </div>
       </div>
     {/if}
@@ -374,7 +372,8 @@
                   aria-label={`Edit ${user.name}'s availability`}
                   onclick={() => edit(user)}
                 >
-                  <PencilIcon
+                  <Icon
+                    path={pencil}
                     class="h-3.5 w-3.5 text-zinc-400 transition-colors hover:text-zinc-400/80"
                   />
                 </button>
@@ -390,7 +389,7 @@
               </div>
               {#if user.availability}
                 <div class="group relative">
-                  <CheckIcon class="h-4 w-4 text-green-500" strokeWidth={3} />
+                  <Icon path={check} class="h-4 w-4 text-green-500" strokeWidth={3} />
                   <div
                     class="pointer-events-none absolute left-1/2 top-6 z-10 hidden -translate-x-1/2 whitespace-nowrap group-hover:block"
                   >

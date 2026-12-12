@@ -1,5 +1,6 @@
 <script lang="ts">
-  import CalendarPlusIcon from '@lucide/svelte/icons/calendar-plus';
+  import Icon from '$lib/components/Icon.svelte';
+  import { calendarPlus } from '$lib/icons';
   import Button from '$lib/components/Button.svelte';
   import Calendar from '$lib/components/Calendar.svelte';
   import Input from '$lib/components/Input.svelte';
@@ -171,7 +172,7 @@
   </div>
   <!-- Submit -->
   <Button className="w-full" variant="secondary" type="submit">
-    <CalendarPlusIcon class="mr-1.5 h-4 w-4" /> Create event
+    <Icon path={calendarPlus} class="mr-1.5 h-4 w-4" /> Create event
   </Button>
 </form>
 

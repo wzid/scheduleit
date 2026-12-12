@@ -1,8 +1,8 @@
 <script lang="ts">
+  import Icon from '$lib/components/Icon.svelte';
+  import { chevronDown, chevronUp } from '$lib/icons';
   import { tick } from 'svelte';
   import { createCombobox, melt, type CreateComboboxProps } from '@melt-ui/svelte';
-  import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
-  import ChevronUpIcon from '@lucide/svelte/icons/chevron-up';
   import { fly } from 'svelte/transition';
   import { findTimeZones, listTimeZones, timeZoneLabel } from '$lib/time/zones';
 
@@ -55,9 +55,9 @@
   />
   <div class="pointer-events-none absolute right-3 top-1/2 z-10 -translate-y-1/2 text-peach-200">
     {#if $open}
-      <ChevronUpIcon class="h-5 w-5" />
+      <Icon path={chevronUp} class="h-5 w-5" />
     {:else}
-      <ChevronDownIcon class="h-5 w-5" />
+      <Icon path={chevronDown} class="h-5 w-5" />
     {/if}
   </div>
 </div>
