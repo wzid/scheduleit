@@ -95,7 +95,7 @@
   <!-- Event name -->
   <div>
     <Input bind:value={$form.name} size="lg" placeholder="Your event name..." />
-    {#if $errors.name}<p class="invalid">{$errors.name}</p>{/if}
+    {#if $errors.name}<p data-invalid class="invalid">{$errors.name}</p>{/if}
   </div>
   <!-- Date type and time zone -->
   <div class="grid gap-6 sm:grid-cols-2">
@@ -106,7 +106,7 @@
     <div class="space-y-2">
       <h2>Time Zone</h2>
       <Combobox selected={selectedTz} options={tzOptions} />
-      {#if $errors.timeZone}<p class="invalid">{$errors.timeZone}</p>{/if}
+      {#if $errors.timeZone}<p data-invalid class="invalid">{$errors.timeZone}</p>{/if}
     </div>
   </div>
   <div class="grid gap-6 sm:grid-cols-2">
@@ -117,14 +117,18 @@
           <h2>Dates Available</h2>
           <p class="text-sm text-zinc-500">What dates might work?</p>
         </div>
-        {#if $errors.dates?._errors}<p class="invalid !-mt-2">{$errors.dates?._errors[0]}</p>{/if}
+        {#if $errors.dates?._errors}<p data-invalid class="invalid !-mt-2">
+            {$errors.dates?._errors[0]}
+          </p>{/if}
         <Calendar className="w-full" value={dates} timeZone={$selectedTz.value} />
       {:else}
         <div>
           <h2>Days Available</h2>
           <p class="text-sm text-zinc-500">What days might work?</p>
         </div>
-        {#if $errors.days?._errors}<p class="invalid">{$errors.days._errors[0]}</p>{/if}
+        {#if $errors.days?._errors}<p data-invalid class="invalid">
+            {$errors.days._errors[0]}
+          </p>{/if}
         <DaySelector value={days} />
         <img
           alt="Stickman with a text bubble: That sounds like a great idea"
@@ -145,7 +149,7 @@
           </div>
           <span class="font-medium">{timeRangeValue[0]} - {timeRangeValue[1]}</span>
         </div>
-        {#if $errors.endTime}<p class="invalid">{$errors.endTime}</p>{/if}
+        {#if $errors.endTime}<p data-invalid class="invalid">{$errors.endTime}</p>{/if}
         <TimeRangeSlider value={timeRange} />
       </div>
       <!-- Custom Slug -->
@@ -157,7 +161,7 @@
           </p>
         </div>
         <Input bind:value={$form.id} placeholder="Your custom slug (optional)" />
-        {#if $errors.id}<p class="invalid">{$errors.id}</p>{/if}
+        {#if $errors.id}<p data-invalid class="invalid">{$errors.id}</p>{/if}
       </div>
       <img
         alt="Stickman with a text bubble: Let's find a time to meet using scheduleit.now"

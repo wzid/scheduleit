@@ -132,6 +132,28 @@ test.describe('recording availability', () => {
   });
 });
 
+test('a quick drag that ends near the screen edge does not scroll past where it ended', async ({
+  page
+}) => {
+  // found in iOS Safari: stopping at 11:30 near the bottom selected through 1:00
+  const { id } = await seedEvent({ start: 0, end: 24 });
+  await openHydrated(page, `/e/${id}`);
+  await startRecording(page, 'Ana');
+  const grid = page.getByTestId('slot-grid').first();
+  await stableCenter(cell(page, 0, 0));
+  // put a slot 25px above the bottom edge, inside the auto-scroll zone
+  const height = page.viewportSize()!.height;
+  const top = (await grid.boundingBox())!.y;
+  const target = Math.floor((height - 25 - top) / 10);
+  const from = await centerOf(cell(page, 0, target - 8));
+  const to = await centerOf(cell(page, 0, target));
+  const y = await page.evaluate(() => scrollY);
+  if (isTouchProject(test.info())) await touchDrag(page, from, to, test.info());
+  else await mouseDrag(page, from, to);
+  expect(await page.evaluate(() => scrollY)).toBe(y);
+  await expect(selected(page)).toHaveCount(9);
+});
+
 test.describe('phone-sized grid (days split into blocks of 3)', () => {
   test.use({ viewport: { width: 412, height: 839 } });
 
@@ -210,6 +232,20 @@ test.describe('buttons and form controls', () => {
     await page.getByPlaceholder('Your event name...').fill('No dates');
     await page.getByRole('button', { name: 'Create event' }).click();
     await expect(page.getByText('Please select at least one date.')).toBeVisible();
+  });
+
+  test('a form error is scrolled into view', async ({ page }) => {
+    // found in iOS Safari: "Create event" looked dead, the message was off the top of the screen
+    await page.setViewportSize({ width: 402, height: 714 });
+    await openHydrated(page, '/');
+    const submit = page.getByRole('button', { name: 'Create event' });
+    await submit.scrollIntoViewIfNeeded();
+    await submit.click();
+    await expect(page.getByText('Please enter an event name.')).toBeInViewport();
+    await page.getByPlaceholder('Your event name...').fill('Named');
+    await submit.scrollIntoViewIfNeeded();
+    await submit.click();
+    await expect(page.getByText('Please select at least one date.')).toBeInViewport();
   });
 
   test('a finger drifting diagonally keeps control of the time slider', async ({ page }) => {

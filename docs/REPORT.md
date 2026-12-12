@@ -111,11 +111,32 @@ code unchanged.
 - Before JavaScript loaded, the page called UTC "your time zone". It now uses the zone Vercel detects for the visitor, or else the event's own.
 - It accepted hours like 25 and 250, unknown time zones (which made the event page return a 500), impossible dates, and availability that does not match the event. `src/lib/schemas.ts` now rejects these.
 
-## Not verified without a real device
+## Checked in iOS Safari (Simulator, iPhone 17, iOS 27.2)
 
-- **iOS Safari gesture handling.** Not tested on a real device: `touch-action: none` on the cells, whether compat mouse events follow a tap, long-press callout, and the edge back-swipe. The `iphone` project uses a real tap, but its drags are **synthetic events (weaker evidence)**, and Playwright's WebKit isn't iOS. See `DEVICE-CHECKLIST.md`.
-- **Android.** Chrome via CDP is close to a phone but not identical; thresholds and palm rejection differ.
-- **Which "stuck" scenario users actually hit.** All plausible ones are fixed. The blur E2E uses a synthetic `blur`.
+Real Safari with touch input sent by the Simulator, on the production build with a test database. Steps refer to `DEVICE-CHECKLIST.md`.
+
+| Step                                                                               | Result                                       |
+| ---------------------------------------------------------------------------------- | -------------------------------------------- |
+| 1-4 tap, column drag, diagonal drag, drag to clear                                 | Pass                                         |
+| 5 slide off the side of the grid                                                   | Pass                                         |
+| 6 swipe on the time labels scrolls                                                 | Pass                                         |
+| 7 second finger                                                                    | Pass: ignored (both fingers landed together) |
+| 8 long press, then drag                                                            | Pass: no callout                             |
+| 10-12 day boxes: drag, vertical swipe, tap                                         | Pass (tapping a second time not checked)     |
+| 14 record on a real event page and save                                            | Pass: the database holds exactly the slots   |
+| Time slider dragged diagonally, calendar date tap, focusing a field (no page zoom) | Pass                                         |
+
+It found two bugs that the emulated browsers had missed. Both now have tests that failed first:
+
+- **Quick drags overshot near the bottom of the screen.** The new edge scrolling began at once. It now waits until the finger has stayed at the edge for 350 ms.
+- **"Create event" seemed to do nothing.** On a phone the error message was above the visible part of the page. The page now scrolls to it.
+
+## Still not verified
+
+- A physical iPhone. The Simulator runs real Safari, but not a real finger, palm or touch screen.
+- Step 9, the back-swipe from the left screen edge. The event grid starts 80 px in from that edge.
+- Step 13, switching apps in the middle of a drag, on iOS. The Simulator tools can't do both at once; component tests cover it.
+- A physical Android phone. Chrome with a Pixel profile is close but not identical.
 
 ## Follow-ups (not done)
 

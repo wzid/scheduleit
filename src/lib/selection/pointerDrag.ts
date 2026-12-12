@@ -9,7 +9,7 @@
 // Scrolling is controlled with CSS touch-action on the drag surface, not with
 // preventDefault: touch-action: none for the 2-D grid, pan-y for the day row.
 
-import { autoScrollStep } from './autoScroll';
+import { autoScrollStep, HOLD_MS } from './autoScroll';
 
 export interface PointerDragTarget<C> {
   /**
@@ -49,6 +49,7 @@ export function createPointerDrag<C>(
   let startY = 0;
   let point = { x: 0, y: 0 };
   let frame = 0;
+  let atEdgeSince: number | null = null;
 
   const finish = (commit: boolean) => {
     if (pointerId === null) return;
@@ -57,6 +58,7 @@ export function createPointerDrag<C>(
     surface = null;
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
+    atEdgeSince = null;
     target.end(commit);
   };
 
@@ -79,9 +81,15 @@ export function createPointerDrag<C>(
       window.innerHeight,
       surface.getBoundingClientRect()
     );
-    if (step === 0) return; // the next move restarts it
-    window.scrollBy({ top: step, behavior: 'instant' });
-    track();
+    if (step === 0) {
+      atEdgeSince = null;
+      return; // the next move restarts it
+    }
+    atEdgeSince ??= performance.now();
+    if (performance.now() - atEdgeSince >= HOLD_MS) {
+      window.scrollBy({ top: step, behavior: 'instant' });
+      track();
+    }
     frame = requestAnimationFrame(scrollTick);
   };
 
