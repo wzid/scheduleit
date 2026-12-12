@@ -4,7 +4,13 @@ import { eq } from 'drizzle-orm';
 import { verify } from 'argon2';
 
 export async function isAuthenticated(userId: string, password?: string | null) {
-  const user = await db.query.users.findFirst({ where: eq(users.id, userId) });
+  return isPasswordOf(await db.query.users.findFirst({ where: eq(users.id, userId) }), password);
+}
+
+export async function isPasswordOf(
+  user: typeof users.$inferSelect | undefined,
+  password?: string | null
+) {
   if (!user) {
     return false;
   }

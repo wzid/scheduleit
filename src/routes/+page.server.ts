@@ -19,18 +19,18 @@ export const actions = {
       return fail(400, { form });
     }
 
-    if (await isRateLimited(limiters.createEvent, request, 'create_event')) {
-      return fail(429, { form, error: RATE_LIMIT_ERROR });
-    }
-
     const { id: rawId, ...data } = form.data;
     const id = rawId === '' ? undefined : rawId;
 
-    if (id) {
-      const existingEvent = await db.query.events.findFirst({ where: eq(events.id, id) });
-      if (existingEvent) {
-        return fail(400, { form, error: 'That link is already taken. Try another one.' });
-      }
+    const [rateLimited, existingEvent] = await Promise.all([
+      isRateLimited(limiters.createEvent, request, 'create_event'),
+      id ? db.query.events.findFirst({ where: eq(events.id, id) }) : undefined
+    ]);
+    if (rateLimited) {
+      return fail(429, { form, error: RATE_LIMIT_ERROR });
+    }
+    if (existingEvent) {
+      return fail(400, { form, error: 'That link is already taken. Try another one.' });
     }
 
     if (data.dateType === 'days') {

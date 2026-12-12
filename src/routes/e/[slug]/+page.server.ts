@@ -5,20 +5,22 @@ import { eq, isNotNull, SQL } from 'drizzle-orm';
 import { isTimeZone } from '$lib/schemas';
 
 export async function load({ params, request }: { params: { slug: string }; request: Request }) {
-  const event = await db.query.events.findFirst({ where: eq(events.id, params.slug) });
+  // one round trip to the database for both
+  const [event, eventUsers] = await db.batch([
+    db.query.events.findFirst({ where: eq(events.id, params.slug) }),
+    db
+      .select({
+        id: users.id,
+        name: users.name,
+        availability: users.availability,
+        hasPassword: isNotNull(users.password) as SQL<0 | 1>
+      })
+      .from(users)
+      .where(eq(users.eventId, params.slug))
+  ]);
   if (!event) {
     throw error(404, `Could not find event with ID ${params.slug}`);
   }
-
-  const eventUsers = await db
-    .select({
-      id: users.id,
-      name: users.name,
-      availability: users.availability,
-      hasPassword: isNotNull(users.password) as SQL<0 | 1>
-    })
-    .from(users)
-    .where(eq(users.eventId, params.slug));
 
   // Best guesses for the first paint only; the browser's own values take over once it runs.
   const visitorTimeZone = request.headers.get('x-vercel-ip-timezone');
