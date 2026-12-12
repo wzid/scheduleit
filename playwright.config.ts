@@ -35,6 +35,7 @@ export default defineConfig({
       UPSTASH_REDIS_REST_URL: 'http://127.0.0.1:9',
       UPSTASH_REDIS_REST_TOKEN: 'e2e',
       DISABLE_RATE_LIMIT: '1',
+      TZ: 'UTC', // like production (Vercel), so server and viewer zones differ
       PUBLIC_DEBUG_ROUTES: '1'
     }
   }

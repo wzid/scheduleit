@@ -1,0 +1,94 @@
+interactions.spec.ts against the code before the round-2 fixes
+63 failed, 28 passed
+
+✓ [desktop-chromium] › e2e/interactions.spec.ts:193:5 › create an event, then open it › dates event
+✓ [desktop-chromium] › e2e/interactions.spec.ts:193:5 › create an event, then open it › days event
+✓ [desktop-chromium] › e2e/interactions.spec.ts:230:5 › layout on small screens › before JavaScript loads › the server HTML fits the screen
+✓ [desktop-chromium] › e2e/interactions.spec.ts:261:3 › layout on small screens › the browser zone wins over a wrong server guess
+✓ [desktop-chromium] › e2e/interactions.spec.ts:75:3 › recording availability › switching to another person mid-edit loads that person, not the previous one
+✓ [desktop-chromium] › e2e/interactions.spec.ts:92:3 › recording availability › Cancel discards the edit
+✓ [desktop-firefox] › e2e/interactions.spec.ts:193:5 › create an event, then open it › dates event
+✓ [desktop-firefox] › e2e/interactions.spec.ts:193:5 › create an event, then open it › days event
+✓ [desktop-firefox] › e2e/interactions.spec.ts:230:5 › layout on small screens › before JavaScript loads › the server HTML fits the screen
+✓ [desktop-firefox] › e2e/interactions.spec.ts:261:3 › layout on small screens › the browser zone wins over a wrong server guess
+✓ [desktop-firefox] › e2e/interactions.spec.ts:75:3 › recording availability › switching to another person mid-edit loads that person, not the previous one
+✓ [desktop-firefox] › e2e/interactions.spec.ts:92:3 › recording availability › Cancel discards the edit
+✓ [desktop-webkit] › e2e/interactions.spec.ts:193:5 › create an event, then open it › dates event
+✓ [desktop-webkit] › e2e/interactions.spec.ts:193:5 › create an event, then open it › days event
+✓ [desktop-webkit] › e2e/interactions.spec.ts:230:5 › layout on small screens › before JavaScript loads › the server HTML fits the screen
+✓ [desktop-webkit] › e2e/interactions.spec.ts:261:3 › layout on small screens › the browser zone wins over a wrong server guess
+✓ [desktop-webkit] › e2e/interactions.spec.ts:75:3 › recording availability › switching to another person mid-edit loads that person, not the previous one
+✓ [desktop-webkit] › e2e/interactions.spec.ts:92:3 › recording availability › Cancel discards the edit
+✓ [iphone] › e2e/interactions.spec.ts:193:5 › create an event, then open it › dates event
+✓ [iphone] › e2e/interactions.spec.ts:193:5 › create an event, then open it › days event
+✓ [iphone] › e2e/interactions.spec.ts:261:3 › layout on small screens › the browser zone wins over a wrong server guess
+✓ [iphone] › e2e/interactions.spec.ts:75:3 › recording availability › switching to another person mid-edit loads that person, not the previous one
+✓ [iphone] › e2e/interactions.spec.ts:92:3 › recording availability › Cancel discards the edit
+✓ [pixel] › e2e/interactions.spec.ts:193:5 › create an event, then open it › dates event
+✓ [pixel] › e2e/interactions.spec.ts:193:5 › create an event, then open it › days event
+✓ [pixel] › e2e/interactions.spec.ts:261:3 › layout on small screens › the browser zone wins over a wrong server guess
+✓ [pixel] › e2e/interactions.spec.ts:75:3 › recording availability › switching to another person mid-edit loads that person, not the previous one
+✓ [pixel] › e2e/interactions.spec.ts:92:3 › recording availability › Cancel discards the edit
+✘ [desktop-chromium] › e2e/interactions.spec.ts:107:3 › recording availability › dragging to the bottom edge scrolls to slots below the screen
+✘ [desktop-chromium] › e2e/interactions.spec.ts:136:3 › buttons and form controls › buttons work from the keyboard and ignore right-click
+✘ [desktop-chromium] › e2e/interactions.spec.ts:138:3 › phone-sized grid (days split into blocks of 3) › drifting into the block below keeps the selection in the block where it began
+✘ [desktop-chromium] › e2e/interactions.spec.ts:148:3 › buttons and form controls › the date type dropdown does not trap Tab, and Space opens it
+✘ [desktop-chromium] › e2e/interactions.spec.ts:154:1 › a password typed with a trailing space still logs in
+✘ [desktop-chromium] › e2e/interactions.spec.ts:164:3 › buttons and form controls › the optional password is not shown on screen
+✘ [desktop-chromium] › e2e/interactions.spec.ts:171:3 › buttons and form controls › submitting with no dates explains what is missing
+✘ [desktop-chromium] › e2e/interactions.spec.ts:219:3 › layout on small screens › a long unbroken event name does not push the page sideways
+✘ [desktop-chromium] › e2e/interactions.spec.ts:240:5 › layout on small screens › before JavaScript loads › the server never claims UTC is "your time zone"
+✘ [desktop-chromium] › e2e/interactions.spec.ts:248:5 › layout on small screens › before JavaScript loads › the server uses the zone Vercel detected for the visitor
+✘ [desktop-chromium] › e2e/interactions.spec.ts:286:5 › the server rejects bad data › availability: not 0/1
+✘ [desktop-chromium] › e2e/interactions.spec.ts:286:5 › the server rejects bad data › availability: not a string
+✘ [desktop-chromium] › e2e/interactions.spec.ts:286:5 › the server rejects bad data › availability: too few days
+✘ [desktop-chromium] › e2e/interactions.spec.ts:286:5 › the server rejects bad data › availability: wrong slot count
+✘ [desktop-chromium] › e2e/interactions.spec.ts:29:3 › recording availability › a background data refresh does not wipe what was just selected
+✘ [desktop-chromium] › e2e/interactions.spec.ts:49:3 › recording availability › a failed save says so, keeps the selection, and can be retried
+✘ [desktop-firefox] › e2e/interactions.spec.ts:107:3 › recording availability › dragging to the bottom edge scrolls to slots below the screen
+✘ [desktop-firefox] › e2e/interactions.spec.ts:136:3 › buttons and form controls › buttons work from the keyboard and ignore right-click
+✘ [desktop-firefox] › e2e/interactions.spec.ts:138:3 › phone-sized grid (days split into blocks of 3) › drifting into the block below keeps the selection in the block where it began
+✘ [desktop-firefox] › e2e/interactions.spec.ts:148:3 › buttons and form controls › the date type dropdown does not trap Tab, and Space opens it
+✘ [desktop-firefox] › e2e/interactions.spec.ts:164:3 › buttons and form controls › the optional password is not shown on screen
+✘ [desktop-firefox] › e2e/interactions.spec.ts:171:3 › buttons and form controls › submitting with no dates explains what is missing
+✘ [desktop-firefox] › e2e/interactions.spec.ts:219:3 › layout on small screens › a long unbroken event name does not push the page sideways
+✘ [desktop-firefox] › e2e/interactions.spec.ts:240:5 › layout on small screens › before JavaScript loads › the server never claims UTC is "your time zone"
+✘ [desktop-firefox] › e2e/interactions.spec.ts:248:5 › layout on small screens › before JavaScript loads › the server uses the zone Vercel detected for the visitor
+✘ [desktop-firefox] › e2e/interactions.spec.ts:29:3 › recording availability › a background data refresh does not wipe what was just selected
+✘ [desktop-firefox] › e2e/interactions.spec.ts:49:3 › recording availability › a failed save says so, keeps the selection, and can be retried
+✘ [desktop-webkit] › e2e/interactions.spec.ts:107:3 › recording availability › dragging to the bottom edge scrolls to slots below the screen
+✘ [desktop-webkit] › e2e/interactions.spec.ts:136:3 › buttons and form controls › buttons work from the keyboard and ignore right-click
+✘ [desktop-webkit] › e2e/interactions.spec.ts:138:3 › phone-sized grid (days split into blocks of 3) › drifting into the block below keeps the selection in the block where it began
+✘ [desktop-webkit] › e2e/interactions.spec.ts:148:3 › buttons and form controls › the date type dropdown does not trap Tab, and Space opens it
+✘ [desktop-webkit] › e2e/interactions.spec.ts:164:3 › buttons and form controls › the optional password is not shown on screen
+✘ [desktop-webkit] › e2e/interactions.spec.ts:171:3 › buttons and form controls › submitting with no dates explains what is missing
+✘ [desktop-webkit] › e2e/interactions.spec.ts:219:3 › layout on small screens › a long unbroken event name does not push the page sideways
+✘ [desktop-webkit] › e2e/interactions.spec.ts:240:5 › layout on small screens › before JavaScript loads › the server never claims UTC is "your time zone"
+✘ [desktop-webkit] › e2e/interactions.spec.ts:248:5 › layout on small screens › before JavaScript loads › the server uses the zone Vercel detected for the visitor
+✘ [desktop-webkit] › e2e/interactions.spec.ts:29:3 › recording availability › a background data refresh does not wipe what was just selected
+✘ [desktop-webkit] › e2e/interactions.spec.ts:49:3 › recording availability › a failed save says so, keeps the selection, and can be retried
+✘ [iphone] › e2e/interactions.spec.ts:107:3 › recording availability › dragging to the bottom edge scrolls to slots below the screen
+✘ [iphone] › e2e/interactions.spec.ts:136:3 › buttons and form controls › buttons work from the keyboard and ignore right-click
+✘ [iphone] › e2e/interactions.spec.ts:138:3 › phone-sized grid (days split into blocks of 3) › drifting into the block below keeps the selection in the block where it began
+✘ [iphone] › e2e/interactions.spec.ts:148:3 › buttons and form controls › the date type dropdown does not trap Tab, and Space opens it
+✘ [iphone] › e2e/interactions.spec.ts:164:3 › buttons and form controls › the optional password is not shown on screen
+✘ [iphone] › e2e/interactions.spec.ts:171:3 › buttons and form controls › submitting with no dates explains what is missing
+✘ [iphone] › e2e/interactions.spec.ts:219:3 › layout on small screens › a long unbroken event name does not push the page sideways
+✘ [iphone] › e2e/interactions.spec.ts:230:5 › layout on small screens › before JavaScript loads › the server HTML fits the screen
+✘ [iphone] › e2e/interactions.spec.ts:240:5 › layout on small screens › before JavaScript loads › the server never claims UTC is "your time zone"
+✘ [iphone] › e2e/interactions.spec.ts:248:5 › layout on small screens › before JavaScript loads › the server uses the zone Vercel detected for the visitor
+✘ [iphone] › e2e/interactions.spec.ts:29:3 › recording availability › a background data refresh does not wipe what was just selected
+✘ [iphone] › e2e/interactions.spec.ts:49:3 › recording availability › a failed save says so, keeps the selection, and can be retried
+✘ [pixel] › e2e/interactions.spec.ts:107:3 › recording availability › dragging to the bottom edge scrolls to slots below the screen
+✘ [pixel] › e2e/interactions.spec.ts:136:3 › buttons and form controls › buttons work from the keyboard and ignore right-click
+✘ [pixel] › e2e/interactions.spec.ts:138:3 › phone-sized grid (days split into blocks of 3) › drifting into the block below keeps the selection in the block where it began
+✘ [pixel] › e2e/interactions.spec.ts:148:3 › buttons and form controls › the date type dropdown does not trap Tab, and Space opens it
+✘ [pixel] › e2e/interactions.spec.ts:164:3 › buttons and form controls › the optional password is not shown on screen
+✘ [pixel] › e2e/interactions.spec.ts:171:3 › buttons and form controls › submitting with no dates explains what is missing
+✘ [pixel] › e2e/interactions.spec.ts:215:3 › buttons and form controls › a finger drifting diagonally keeps control of the time slider
+✘ [pixel] › e2e/interactions.spec.ts:219:3 › layout on small screens › a long unbroken event name does not push the page sideways
+✘ [pixel] › e2e/interactions.spec.ts:230:5 › layout on small screens › before JavaScript loads › the server HTML fits the screen
+✘ [pixel] › e2e/interactions.spec.ts:240:5 › layout on small screens › before JavaScript loads › the server never claims UTC is "your time zone"
+✘ [pixel] › e2e/interactions.spec.ts:248:5 › layout on small screens › before JavaScript loads › the server uses the zone Vercel detected for the visitor
+✘ [pixel] › e2e/interactions.spec.ts:29:3 › recording availability › a background data refresh does not wipe what was just selected
+✘ [pixel] › e2e/interactions.spec.ts:49:3 › recording availability › a failed save says so, keeps the selection, and can be retried
