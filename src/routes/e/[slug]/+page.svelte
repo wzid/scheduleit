@@ -100,28 +100,45 @@
   // https://svelte.dev/docs/svelte/bind#bind:this
   let dayTimeRange: DayTimeRange;
 
-  const saveAvailability = () => {
-    const availabilityString = dayTimeRange.getAvailabilityString();
+  let saving = $state(false);
+  let saveError = $state<string | null>(null);
 
-    fetch('/api/availability', {
+  const saveAvailability = async () => {
+    if (saving) return;
+    saving = true;
+    saveError = null;
+    const userId = activeUserId;
+    const availability = dayTimeRange.getAvailabilityString();
+
+    // null: the request never got an answer (offline, connection dropped)
+    const res = await fetch('/api/availability', {
       headers: { 'Content-Type': 'application/json' },
       method: 'POST',
       body: JSON.stringify({
         eventId: event.id,
-        userId: activeUserId,
-        availability: availabilityString,
+        userId,
+        availability,
         password: activeUserPassword
       })
-    }).then((res) => {
-      if (res.ok) {
-        invalidateAll();
-        recording = false;
-        activeUserId = null;
-      }
-    });
+    }).catch(() => null);
+    saving = false;
+
+    if (!res?.ok) {
+      const reason = res
+        ? ((await res.json().catch(() => null))?.error ?? 'Something went wrong. Please try again.')
+        : 'Check your connection and try again.';
+      saveError = `Not saved. ${reason}`;
+      return;
+    }
+
+    usersWritable.update((all) => all.map((u) => (u.id === userId ? { ...u, availability } : u)));
+    // the person may have started editing someone else while this was saving
+    if (activeUserId === userId) cancel();
+    invalidateAll();
   };
 
   const cancel = () => {
+    saveError = null;
     recording = false;
     activeUserId = null;
   };
@@ -137,6 +154,7 @@
       );
     }
 
+    saveError = null;
     activeUserId = user.id;
     activeUserPassword = password ?? null;
     recording = true;
@@ -155,9 +173,9 @@
         userId: user.id,
         password
       })
-    });
+    }).catch(() => null);
 
-    if (response.status === 401) {
+    if (response?.status === 401) {
       const answer = prompt(
         password
           ? 'Invalid password. Enter your password to continue.'
@@ -169,7 +187,7 @@
       return;
     }
 
-    if (!response.ok) {
+    if (!response?.ok) {
       alert('Uh oh! Something went wrong.');
       return;
     }
@@ -182,7 +200,7 @@
 
 <svelte:body onkeydown={handleKeyDown} />
 
-<h1 class="text-pretty">{event.name}</h1>
+<h1 class="text-pretty [overflow-wrap:anywhere]">{event.name}</h1>
 
 <div class="mt-4 flex w-fit gap-3">
   <Button
@@ -222,12 +240,17 @@
       <div class="!overflow-visible pb-3" transition:slide={{ duration: 100 }}>
         <div transition:fade={{ duration: 500, easing: expoInOut }}>
           <p class="w-[12rem] text-balance pb-2 text-sm text-zinc-400">
-            Click on individual time slots to toggle your availability.
+            Tap or drag across time slots to toggle your availability.
           </p>
           <div class="flex gap-2">
             <Button onClick={cancel} variant="neutral">Cancel</Button>
-            <Button onClick={saveAvailability} variant="primary">Save</Button>
+            <Button onClick={saveAvailability} variant="primary">
+              {saving ? 'Saving…' : 'Save'}
+            </Button>
           </div>
+          {#if saveError}
+            <p role="alert" class="invalid w-[12rem] pt-2 text-sm">{saveError}</p>
+          {/if}
         </div>
       </div>
     {/if}
@@ -257,6 +280,7 @@
                   bind:value={$addUserForm.password}
                   className="border border-peach-300 rounded-lg shadow-xl shadow-black/20"
                   placeholder="Password (optional)"
+                  type="password"
                 />
                 <div class="invalid !mt-0 text-xs">
                   {#if $errors.name}<p>{$errors.name}</p>{/if}
@@ -281,7 +305,7 @@
             {user.name}
             <div class="flex items-center gap-2">
               <div class="group relative">
-                <button onclick={() => logIn(user)}>
+                <button aria-label={`Edit ${user.name}'s availability`} onclick={() => logIn(user)}>
                   <PencilIcon
                     class="h-3.5 w-3.5 text-zinc-400 transition-colors hover:text-zinc-400/80"
                   />

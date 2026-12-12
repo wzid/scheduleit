@@ -35,6 +35,33 @@
       sameWidth: true
     }
   });
+
+  // Melt dispatches its own 'm-keydown' event (Svelte 4 style). Svelte 5 listens to it with an
+  // 'onm-keydown' attribute, which Melt's types don't know, hence the spread below.
+  function handleKeydown(e: CustomEvent<{ originalEvent: KeyboardEvent }>) {
+    const { key } = e.detail.originalEvent;
+
+    // Leave every other key alone, Tab above all: it has to move focus on
+    if (!['ArrowDown', 'ArrowUp', ' ', 'Enter'].includes(key)) return;
+
+    e.preventDefault(); // Cancel default builder behabiour
+    e.detail.originalEvent.preventDefault(); // Cancel page scroll
+
+    const allOptions = Object.values(options).flat();
+    const index = allOptions.indexOf($selectedLabel);
+
+    if (key === 'ArrowDown') {
+      const nextIndex = index + 1;
+      const nextOption = allOptions[nextIndex] || allOptions[0];
+      selectedOption.set({ value: nextOption, label: nextOption });
+    } else if (key === 'ArrowUp') {
+      const prevIndex = index - 1;
+      const prevOption = allOptions[prevIndex] || allOptions[allOptions.length - 1];
+      selectedOption.set({ value: prevOption, label: prevOption });
+    } else {
+      open.set(true);
+    }
+  }
 </script>
 
 <div class={cn('flex flex-col gap-1', className)}>
@@ -47,31 +74,7 @@
     type="button"
     aria-label={title}
     use:melt={$trigger}
-    onm-keydown={(e) => {
-      // Doing the onm-keydown event is the account for the fact that melt-ui
-      // uses a custom event on svelte 4 (i believe)
-      e.preventDefault(); // Cancel default builder behabiour
-      e.detail.originalEvent.preventDefault(); // Cancel page scroll
-
-      const { key } = e.detail.originalEvent;
-
-      if (!['ArrowDown', 'ArrowUp', 'Space', 'Enter'].includes(key)) return;
-
-      const allOptions = Object.values(options).flat();
-      const index = allOptions.indexOf($selectedLabel);
-
-      if (key === 'ArrowDown') {
-        const nextIndex = index + 1;
-        const nextOption = allOptions[nextIndex] || allOptions[0];
-        selectedOption.set({ value: nextOption, label: nextOption });
-      } else if (key === 'ArrowUp') {
-        const prevIndex = index - 1;
-        const prevOption = allOptions[prevIndex] || allOptions[allOptions.length - 1];
-        selectedOption.set({ value: prevOption, label: prevOption });
-      } else {
-        open.set(true);
-      }
-    }}
+    {...{ 'onm-keydown': handleKeydown }}
   >
     {$selectedLabel || placeholder}
     <ChevronDownIcon class="h-5 w-5" />

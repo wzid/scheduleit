@@ -34,7 +34,11 @@
 </script>
 
 <div class="relative w-full rounded-xl bg-zinc-800/80 px-3">
-  <span use:melt={$root} class={cn(className, 'relative flex h-[20px] w-full items-center')}>
+  <!-- !touch-none: Melt sets an inline pan-y, which hands diagonal drags to page scrolling -->
+  <span
+    use:melt={$root}
+    class={cn(className, 'relative flex h-[20px] w-full !touch-none items-center')}
+  >
     <span use:melt={$range} class="h-2 bg-peach-200"></span>
     {#each $ticks as tick, i}
       <span use:melt={tick} class="h-1 w-1 rounded-full bg-zinc-500 data-[bounded]:bg-peach-700/30"
