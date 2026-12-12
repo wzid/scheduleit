@@ -202,7 +202,7 @@
 
 <h1 class="text-pretty [overflow-wrap:anywhere]">{event.name}</h1>
 
-<div class="mt-4 flex w-fit gap-3">
+<div class="mt-4 flex flex-wrap gap-3">
   <Button
     onClick={() => {
       focusUserInput = true;
@@ -232,14 +232,14 @@
   </div>
 </div>
 
-<div class="mt-4 flex w-full flex-col gap-12 md:mt-4 md:flex-row">
+<div class="mt-6 flex w-full flex-col gap-8 md:flex-row md:gap-6">
   <!-- Div that holds the edit controls and Respondents -->
-  <div class="w-[7.5rem]">
+  <div class="w-full shrink-0 md:w-[11.5rem]">
     <!-- Edit Controls -->
     {#if recording}
-      <div class="!overflow-visible pb-3" transition:slide={{ duration: 100 }}>
+      <div class="!overflow-visible pb-6" transition:slide={{ duration: 100 }}>
         <div transition:fade={{ duration: 500, easing: expoInOut }}>
-          <p class="w-[12rem] text-balance pb-2 text-sm text-zinc-400">
+          <p class="pb-3 text-sm text-zinc-400 md:text-balance">
             Tap or drag across time slots to toggle your availability.
           </p>
           <div class="flex gap-2">
@@ -249,14 +249,14 @@
             </Button>
           </div>
           {#if saveError}
-            <p role="alert" class="invalid w-[12rem] pt-2 text-sm">{saveError}</p>
+            <p role="alert" class="invalid pt-2 text-sm">{saveError}</p>
           {/if}
         </div>
       </div>
     {/if}
 
     <div>
-      <h2 class="pb-1 font-semibold leading-none text-zinc-500">Respondents</h2>
+      <h2 class="pb-2 font-semibold leading-none text-zinc-500">Respondents</h2>
       {#if focusUserInput}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
         <div
@@ -265,7 +265,7 @@
           onclick={() => (focusUserInput = false)}
         ></div>
         <div
-          class="relative z-20 w-72 !overflow-hidden"
+          class="relative z-20 w-72 !overflow-hidden pb-4"
           transition:slide={{ duration: 100, easing: expoInOut }}
         >
           <div transition:fade={{ duration: 500, easing: expoInOut }}>
@@ -288,7 +288,7 @@
                 </div>
               </div>
               <Button
-                className="shadow-xl shadow-black/20"
+                className="size-[42px] shrink-0 shadow-xl shadow-black/20"
                 variant="secondary"
                 contentType="icon"
                 type="submit"
@@ -301,11 +301,15 @@
       {/if}
       <ul>
         {#each users as user}
-          <li class="flex items-center gap-2 text-nowrap">
-            {user.name}
-            <div class="flex items-center gap-2">
+          <li class="flex items-center gap-2 py-0.5">
+            <span class="min-w-0 leading-5 [overflow-wrap:anywhere]">{user.name}</span>
+            <div class="flex shrink-0 items-center gap-2">
               <div class="group relative">
-                <button aria-label={`Edit ${user.name}'s availability`} onclick={() => logIn(user)}>
+                <button
+                  class="relative block after:absolute after:-inset-x-2 after:-inset-y-1.5"
+                  aria-label={`Edit ${user.name}'s availability`}
+                  onclick={() => logIn(user)}
+                >
                   <PencilIcon
                     class="h-3.5 w-3.5 text-zinc-400 transition-colors hover:text-zinc-400/80"
                   />
@@ -341,16 +345,17 @@
     </div>
   </div>
 
-  <div class="flex w-fit flex-col items-center">
+  <div class="w-full min-w-0 flex-1">
     <div
-      class="mb-2 ml-16 flex items-center gap-2 rounded-lg bg-white/10 px-2 py-1 text-sm tabular-nums tracking-widest text-zinc-300 md:ml-20"
+      class="mb-3 ml-16 flex w-fit max-w-[calc(100%-4rem)] items-center gap-2 rounded-lg bg-white/10 px-2 py-1 text-sm tabular-nums tracking-widest text-zinc-300"
     >
       <span>0/{users.length}</span>
-      <div class="flex">
+      <!-- the swatches shrink to fit when there are many people -->
+      <div class="flex min-w-0">
         {#each shades as shade}
           <div
             class={cn(
-              'size-6 border border-white/20',
+              'h-6 w-6 min-w-0 border border-white/20',
               shades.length == 1
                 ? 'rounded-md'
                 : 'border-x-0 border-r-0 first:rounded-l-md first:border-l last:rounded-r-md last:border-l-0 last:border-r'

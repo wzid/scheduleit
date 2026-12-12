@@ -75,6 +75,18 @@
 
   const chunkedDays = $derived(getChunkedDays());
 
+  // Day columns share the available width (up to a maximum) instead of being a fixed size, so a
+  // full week fits a tablet and 3 days fit a small phone. A shorter last row keeps the same
+  // column width as the rows above it.
+  const widestRow = $derived(Math.min(chunkSize, days.length));
+  const rowStyle = (length: number) =>
+    `width: ${(100 * length) / widestRow}%; max-width: calc(${length} * var(--day-max));` +
+    ` grid-template-columns: repeat(${length}, minmax(0, 1fr));`;
+
+  // keep the outermost tooltips on the screen
+  const tooltipPosition = (dayIndex: number, length: number) =>
+    length === 1 ? 'left-0' : dayIndex === length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2';
+
   // Store for selected time slots
   // Format will be a 2D array: [dayIndex][timeIndex]
   const selectedSlots = writable<boolean[][]>(days.map(() => Array(numberOfTimeSlots).fill(false)));
@@ -250,10 +262,10 @@
 />
 <svelte:document onvisibilitychange={() => document.hidden && dragger.abort(true)} />
 
-<div class="flex w-full max-w-2xl flex-col items-center md:w-fit">
+<div class="w-full [--day-max:7rem] md:[--day-max:5rem]">
   {#if eventGrid.displayTimeZone !== timeZone || localTimeZone !== timeZone}
     <div
-      class="mb-2 ml-16 text-xs italic text-zinc-400 md:ml-20"
+      class="mb-3 ml-16 text-xs italic text-zinc-400"
       data-testid="display-tz"
       data-tz={eventGrid.displayTimeZone}
     >
@@ -269,34 +281,35 @@
   <div class="flex w-full flex-col gap-6">
     {#each chunkedDays as chunk, chunkIndex}
       <!-- Outer div -->
-      <div class="w-fit">
-        <!-- Day labels -->
-        <div class="flex w-full justify-center gap-[1px] pb-1 pl-16 md:pl-20">
-          <!-- Empty cell for time labels -->
-          {#each chunk as day}
-            <div
-              class="flex w-20 flex-col items-center justify-center text-center text-sm font-medium text-zinc-400"
-            >
-              <p class="text-xs leading-none">
-                {!isDaysTimeline ? weekdayOf(day) : ''}
-              </p>
-              <p data-testid="column-label">
-                {isDaysTimeline ? day : parseDay(day as string)}
-              </p>
-            </div>
-          {/each}
+      <div class="w-full">
+        <!-- Day labels, indented by the width of the time labels -->
+        <div class="pb-1 pl-16">
+          <div class="grid gap-x-[1px]" style={rowStyle(chunk.length)}>
+            {#each chunk as day}
+              <div
+                class="flex flex-col items-center justify-center text-center text-sm font-medium text-zinc-400"
+              >
+                <p class="text-xs leading-none">
+                  {!isDaysTimeline ? weekdayOf(day) : ''}
+                </p>
+                <p data-testid="column-label">
+                  {isDaysTimeline ? day : parseDay(day as string)}
+                </p>
+              </div>
+            {/each}
+          </div>
         </div>
 
         <div class="flex">
           <!-- Time slots -->
-          <div class="-mt-1 flex w-16 flex-col md:w-20">
+          <div class="-mt-1 flex w-16 shrink-0 flex-col md:pr-2.5 md:text-right">
             {#each timeSlots as time, i}
               {#if i % 4 === 0}
                 <!-- 36px = 9px * 4 slots -->
                 <!-- we have to minus by 4 because we only display text based on the hour so we have to minus by the slots after the last hour i.e 7 oclock -->
                 <div
                   class={cn(
-                    'h-[40px] text-xs leading-none text-zinc-400 md:text-center',
+                    'h-[40px] text-xs leading-none text-zinc-400',
                     timeSlots.length - 4 === i ? '!h-4' : ''
                   )}
                 >
@@ -304,7 +317,7 @@
                 </div>
               {/if}
             {/each}
-            <div class="-mb-[4px] mt-auto text-xs leading-none text-zinc-400 md:text-center">
+            <div class="-mb-[4px] mt-auto text-xs leading-none text-zinc-400">
               {formatTime(endTimeHour)}
             </div>
           </div>
@@ -312,115 +325,127 @@
           <!-- Actual Grid -->
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <!-- touch-action: none only on the cells, so a finger on the labels still scrolls -->
-          <div
-            class={cn('grid gap-x-[1px]', recording && 'touch-none select-none')}
-            data-testid="slot-grid"
-            role={recording ? 'group' : undefined}
-            aria-label={recording
-              ? 'Your availability: arrow keys to move, space to toggle'
-              : undefined}
-            onpointerdown={handlePointerDown}
-            onkeydown={handleGridKeydown}
-            oncontextmenu={(e) => recording && e.preventDefault()}
-            style="grid-template-columns: repeat({chunk.length}, minmax(0, 1fr)); grid-template-rows: repeat({timeSlots.length}, minmax(0, 1fr));"
-          >
-            {#each timeSlots as _timeSlot, timeIndex}
-              {#each chunk as _day, dayIndex}
-                {#if recording}
-                  <div
-                    class={cn(
-                      isSlotSelected(getDayIndex(chunkIndex, dayIndex), timeIndex)
-                        ? 'bg-peach-400'
-                        : 'bg-zinc-700/70',
-                      'h-2.5 w-20 text-xs focus-visible:relative focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white',
-                      timeIndex != 0 &&
-                        (timeIndex % 4 == 0
-                          ? 'border-t border-zinc-600'
-                          : timeIndex % 2 == 0
-                            ? 'border-t border-dotted border-zinc-600'
-                            : '')
-                    )}
-                    data-day-index={getDayIndex(chunkIndex, dayIndex)}
-                    data-time-index={timeIndex}
-                    role="checkbox"
-                    aria-checked={isSlotSelected(getDayIndex(chunkIndex, dayIndex), timeIndex)}
-                    aria-label={getDateAndTimeString(getDayIndex(chunkIndex, dayIndex), timeIndex)}
-                    tabindex={getDayIndex(chunkIndex, dayIndex) === focusDay &&
-                    timeIndex === focusTime
-                      ? 0
-                      : -1}
-                    onfocus={() => {
-                      focusDay = getDayIndex(chunkIndex, dayIndex);
-                      focusTime = timeIndex;
-                    }}
-                  ></div>
-                {:else}
-                  {@const slotBackgroundColor = getShade(
-                    getDayIndex(chunkIndex, dayIndex),
-                    timeIndex
-                  )}
-                  {@const slotDateTimeString = getDateAndTimeString(
-                    getDayIndex(chunkIndex, dayIndex),
-                    timeIndex
-                  )}
-                  {@const slotAvailableUsers = getUsersForSlot(
-                    getDayIndex(chunkIndex, dayIndex),
-                    timeIndex
-                  )}
-                  {@const slotUnavailableUsers = users.filter(
-                    (u) => !slotAvailableUsers.includes(u)
-                  )}
-
-                  <!-- svelte-ignore a11y_no_static_element_interactions -->
-                  <!-- svelte-ignore a11y_mouse_events_have_key_events -->
-                  <div
-                    style="background-color: {slotBackgroundColor}"
-                    data-slot="{getDayIndex(chunkIndex, dayIndex)},{timeIndex}"
-                    class={cn(
-                      'group relative h-2.5 w-20 text-xs transition-colors hover:bg-opacity-75',
-                      timeIndex != 0 &&
-                        (timeIndex % 4 == 0
-                          ? 'border-t border-zinc-600'
-                          : timeIndex % 2 == 0
-                            ? 'border-t border-dotted border-zinc-600'
-                            : '')
-                    )}
-                  >
-                    <div class="absolute hidden size-full bg-black/20 group-hover:block"></div>
+          <div class="min-w-0 flex-1">
+            <div
+              class={cn('grid gap-x-[1px]', recording && 'touch-none select-none')}
+              data-testid="slot-grid"
+              role={recording ? 'group' : undefined}
+              aria-label={recording
+                ? 'Your availability: arrow keys to move, space to toggle'
+                : undefined}
+              onpointerdown={handlePointerDown}
+              onkeydown={handleGridKeydown}
+              oncontextmenu={(e) => recording && e.preventDefault()}
+              style="{rowStyle(
+                chunk.length
+              )} grid-template-rows: repeat({timeSlots.length}, minmax(0, 1fr));"
+            >
+              {#each timeSlots as _timeSlot, timeIndex}
+                {#each chunk as _day, dayIndex}
+                  {#if recording}
                     <div
-                      class="pointer-events-none absolute left-1/2 top-6 z-10 hidden -translate-x-1/2 group-hover:block"
+                      class={cn(
+                        isSlotSelected(getDayIndex(chunkIndex, dayIndex), timeIndex)
+                          ? 'bg-peach-400'
+                          : 'bg-zinc-700/70',
+                        'h-2.5 text-xs focus-visible:relative focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white',
+                        timeIndex != 0 &&
+                          (timeIndex % 4 == 0
+                            ? 'border-t border-zinc-600'
+                            : timeIndex % 2 == 0
+                              ? 'border-t border-dotted border-zinc-600'
+                              : '')
+                      )}
+                      data-day-index={getDayIndex(chunkIndex, dayIndex)}
+                      data-time-index={timeIndex}
+                      role="checkbox"
+                      aria-checked={isSlotSelected(getDayIndex(chunkIndex, dayIndex), timeIndex)}
+                      aria-label={getDateAndTimeString(
+                        getDayIndex(chunkIndex, dayIndex),
+                        timeIndex
+                      )}
+                      tabindex={getDayIndex(chunkIndex, dayIndex) === focusDay &&
+                      timeIndex === focusTime
+                        ? 0
+                        : -1}
+                      onfocus={() => {
+                        focusDay = getDayIndex(chunkIndex, dayIndex);
+                        focusTime = timeIndex;
+                      }}
+                    ></div>
+                  {:else}
+                    {@const slotBackgroundColor = getShade(
+                      getDayIndex(chunkIndex, dayIndex),
+                      timeIndex
+                    )}
+                    {@const slotDateTimeString = getDateAndTimeString(
+                      getDayIndex(chunkIndex, dayIndex),
+                      timeIndex
+                    )}
+                    {@const slotAvailableUsers = getUsersForSlot(
+                      getDayIndex(chunkIndex, dayIndex),
+                      timeIndex
+                    )}
+                    {@const slotUnavailableUsers = users.filter(
+                      (u) => !slotAvailableUsers.includes(u)
+                    )}
+
+                    <!-- svelte-ignore a11y_no_static_element_interactions -->
+                    <!-- svelte-ignore a11y_mouse_events_have_key_events -->
+                    <div
+                      style="background-color: {slotBackgroundColor}"
+                      data-slot="{getDayIndex(chunkIndex, dayIndex)},{timeIndex}"
+                      class={cn(
+                        'group relative h-2.5 text-xs transition-colors hover:bg-opacity-75',
+                        timeIndex != 0 &&
+                          (timeIndex % 4 == 0
+                            ? 'border-t border-zinc-600'
+                            : timeIndex % 2 == 0
+                              ? 'border-t border-dotted border-zinc-600'
+                              : '')
+                      )}
                     >
+                      <div class="absolute hidden size-full bg-black/20 group-hover:block"></div>
                       <div
-                        class="grid w-max max-w-52 select-none gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800/65 px-2 py-1 text-sm text-zinc-300 shadow-lg backdrop-blur-sm"
+                        class={cn(
+                          'pointer-events-none absolute top-6 z-10 hidden group-hover:block',
+                          tooltipPosition(dayIndex, chunk.length)
+                        )}
                       >
-                        <div>
-                          <p class="font-semibold text-white" data-testid="slot-label">
-                            {slotDateTimeString}
-                          </p>
-                          <p>{slotAvailableUsers.length}/{users.length} available</p>
+                        <div
+                          class="grid w-max max-w-52 select-none gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800/95 px-3 py-2 text-sm text-zinc-300 shadow-lg backdrop-blur-sm"
+                        >
+                          <div>
+                            <p class="font-semibold text-white" data-testid="slot-label">
+                              {slotDateTimeString}
+                            </p>
+                            <p>{slotAvailableUsers.length}/{users.length} available</p>
+                          </div>
+                          {#if slotAvailableUsers.length > 0}
+                            <div class="flex items-start gap-1">
+                              <CheckIcon class="mt-0.5 size-4 shrink-0 text-green-400" />
+                              <p class="min-w-0 text-pretty text-zinc-200 [overflow-wrap:anywhere]">
+                                {slotAvailableUsers.map((u) => u.name).join(', ')}
+                              </p>
+                            </div>
+                          {/if}
+                          {#if slotUnavailableUsers.length > 0}
+                            <div class="flex items-start gap-1">
+                              <XIcon class="mt-0.5 size-4 shrink-0 text-red-400" />
+                              <p
+                                class="min-w-0 text-pretty leading-5 text-zinc-400 [overflow-wrap:anywhere]"
+                              >
+                                {slotUnavailableUsers.map((u) => u.name).join(', ')}
+                              </p>
+                            </div>
+                          {/if}
                         </div>
-                        {#if slotAvailableUsers.length > 0}
-                          <div class="flex items-start gap-1">
-                            <CheckIcon class="mt-0.5 size-4 shrink-0 text-green-400" />
-                            <p class="text-pretty text-zinc-200">
-                              {slotAvailableUsers.map((u) => u.name).join(', ')}
-                            </p>
-                          </div>
-                        {/if}
-                        {#if slotUnavailableUsers.length > 0}
-                          <div class="flex items-start gap-1">
-                            <XIcon class="mt-0.5 size-4 shrink-0 text-red-400" />
-                            <p class="text-pretty leading-5 text-zinc-400">
-                              {slotUnavailableUsers.map((u) => u.name).join(', ')}
-                            </p>
-                          </div>
-                        {/if}
                       </div>
                     </div>
-                  </div>
-                {/if}
+                  {/if}
+                {/each}
               {/each}
-            {/each}
+            </div>
           </div>
         </div>
       </div>

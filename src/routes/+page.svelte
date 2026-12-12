@@ -141,9 +141,9 @@
     </div>
     <div>
       <!-- Time range -->
-      <div class="mb-12 space-y-2 sm:mb-10">
+      <div class="mb-14 space-y-2">
         <div class="flex items-center justify-between">
-          <div class="space-y-2">
+          <div>
             <h2>Time Range</h2>
             <p class="text-sm text-zinc-500">What times might work?</p>
           </div>

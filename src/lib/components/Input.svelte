@@ -20,8 +20,8 @@
   }: Props = $props();
 
   let sizes = {
-    md: 'text-base',
-    lg: 'text-lg'
+    md: 'h-10 text-base',
+    lg: 'h-11 text-lg'
   };
 </script>
 
@@ -33,7 +33,7 @@
     bind:value
     class={cn(
       sizes[size],
-      'rounded-lg bg-zinc-800/80 p-1 pl-2 text-white ring-peach-300 placeholder:text-zinc-500 focus:ring-1 focus-visible:outline-none'
+      'w-full rounded-lg bg-zinc-800/80 px-3 py-1 text-white ring-peach-300 placeholder:text-zinc-500 focus:ring-1 focus-visible:outline-none'
     )}
     {type}
     {placeholder}

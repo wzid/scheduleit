@@ -14,11 +14,13 @@
     <a class="shine" href="https://github.com/wzid/scheduleit">GitHub</a>
   </div>
   <a
-    class="flex w-fit gap-1 text-peach-300/80 transition-colors hover:text-peach-300/60"
+    class="text-balance leading-tight text-peach-300/80 transition-colors hover:text-peach-300/60"
     href="https://buymeacoffee.com/cameronkffn"
     target="_blank"
   >
-    If you found this useful, consider supporting us! <ArrowUpRightIcon class="size-4" />
+    If you found this useful, consider supporting us!&nbsp;<ArrowUpRightIcon
+      class="inline size-4"
+    />
   </a>
 </footer>
 
