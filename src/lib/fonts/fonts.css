@@ -1,0 +1,39 @@
+/*
+ * Inter 4.1 by Rasmus Andersson, the same files rsms.me/inter serves (npm: inter-ui), from our own
+ * domain. The complete files are 350 kB each, so there is a small one with just the characters an
+ * English page needs. The browser only fetches the complete file when a name or title contains
+ * something else. Made with src/lib/fonts/subset.sh.
+ *
+ * In each pair the second one wins for the characters in its unicode-range.
+ */
+@font-face {
+  font-family: InterVariable;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('inter-ui/variable/InterVariable.woff2') format('woff2');
+}
+@font-face {
+  font-family: InterVariable;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./inter-latin.woff2') format('woff2');
+  unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026;
+}
+/* italic is only used for small regular text */
+@font-face {
+  font-family: InterVariable;
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('inter-ui/variable/InterVariable-Italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: InterVariable;
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./inter-latin-italic.woff2') format('woff2');
+  unicode-range: U+20-7E;
+}
