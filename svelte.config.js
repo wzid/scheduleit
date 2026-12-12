@@ -6,7 +6,9 @@ import adapter from '@sveltejs/adapter-vercel';
 const config = {
   preprocess: sequence([vitePreprocess(), preprocessMeltUI()]),
   kit: {
-    adapter: adapter()
+    adapter: adapter(),
+    // all our CSS is small enough to go into the page: one round trip less before the first paint
+    inlineStyleThreshold: 100_000
   }
 };
 
