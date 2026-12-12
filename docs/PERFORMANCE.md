@@ -20,3 +20,21 @@ c0f682ce1d42716ce00b5ef0b248b7e3f281c100176afcc4ab6af939fddc3ba4  bench/run.mjs
 ```
 
 Check: `shasum -a 256 bench/*`, or `git diff 8069f5d HEAD -- bench` (must be empty).
+
+## Version 2, for the new interface
+
+The site's interface changed while this work was going on (4ca780d), so that is now the version to
+compare with. `bench/` stays frozen and unchanged; its commit here is a copy of 8069f5d with the same
+hashes. Its page loads and "create an event" work on the new interface, its editing steps do not: Escape
+now asks before discarding picked times, and a person is created when they save, not when they enter
+their name. `bench-v2/` (see its README) replaces only those steps. Committed alone as
+`e93f752f10131f96cbf045f234960e62e1b844a0`, before any optimization on top of the new interface:
+
+```
+1de1f544f89bb9086649a857edccc36bf6a875714c6accc8ecc05ff5d9ab7909  bench-v2/README.md
+c9a99c765c7e13f6e1deca544197944715fef6f66c889ad3e4b150cb552cbf59  bench-v2/interactions.mjs
+0886d178ccfb91a6f82702c46e3078dabc2b09e28d4d8f59fc49af300240915b  bench-v2/run.mjs
+```
+
+On the old interface both versions agree (phone, medians, before any optimization): start editing 381 / 376 ms, stop
+editing 634 / 632 ms, name form to grid 574 / 575 ms. Raw: `bench-results/v2-validation.json`.
