@@ -175,6 +175,28 @@ lowers the first paint of a repeat event visit from 48 to 16 ms and slows nothin
 - On the old interface: `content-visibility` on the days (a day stayed blank for about two frames after a jump), drawing
   off-screen days later (start editing became slower), preloading the font (no gain).
 
+## Unnecessary redraws
+
+Every interaction was recorded on an event with 21 days, 2,016 cells and 20 people, and on the create page: what changed
+in the page, what the browser laid out and painted. 47 steps on desktop Chromium.
+
+Nothing is redrawn while idle, while scrolling, when moving inside one cell (also during a drag), when moving outside the
+grid or when switching tabs. A drag step, an arrow key and Space change only the cells concerned. Two steps did too much
+(fixed in the commit that adds this section's test, `e2e/redraws.spec.ts`):
+
+| step          | before                                 | after                      |
+| ------------- | -------------------------------------- | -------------------------- |
+| Save          | grid built twice, 4,035 elements added | built once, 2,019 elements |
+| Start editing | grid drawn, then 1,210 cells corrected | drawn right the first time |
+
+The second drawing after a save came from refetching the page data: the same answers in a new array.
+
+This gains no waiting time: the benchmark shows the same numbers before and after (`bench-results/redraws.json`),
+because the second drawing came after the moment it measures. It saves work, so battery and a possible stutter.
+
+Left as they are: switching between viewing and editing builds the grid again, because its cells are different elements
+then, and typing in the time zone list renumbers the options that remain (60 small changes).
+
 ## Method
 
 The benchmark (`bench/`, `bench-v2/`) exports a commit, builds it for production and serves it from this machine
