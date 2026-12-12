@@ -6,6 +6,7 @@ import { events } from '$lib/db/schema';
 import { eventSchema } from '$lib/schemas';
 import { eq } from 'drizzle-orm';
 import { fail } from 'sveltekit-superforms/client';
+import { justCreated } from '$lib/server/justCreated';
 import { isRateLimited, limiters, RATE_LIMIT_ERROR } from '$lib/ratelimit';
 
 export const actions = {
@@ -35,22 +36,24 @@ export const actions = {
       data.days = [];
     }
 
-    const result = await db
+    const [event] = await db
       .insert(events)
       .values({ id, ...data })
-      .returning({ id: events.id });
+      .returning();
 
     // The browser goes to the event next. Sending along what that page will ask for saves it the
     // round trip. (This fetch does not leave the server. It needs the headers the page looks at.)
-    const path = `/e/${result[0].id}`;
+    const path = `/e/${event.id}`;
     const headers: Record<string, string> = {};
     for (const name of ['user-agent', 'x-vercel-ip-timezone']) {
       const value = request.headers.get(name);
       if (value) headers[name] = value;
     }
+    justCreated.set(event.id, event);
     const pageData = await fetch(`${path}/__data.json`, { headers })
       .then((response) => (response.ok ? response.text() : null))
-      .catch(() => null);
+      .catch(() => null)
+      .finally(() => justCreated.delete(event.id));
 
     return { form, path, pageData };
   }

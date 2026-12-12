@@ -2,12 +2,13 @@ import { error } from '@sveltejs/kit';
 import { db } from '$lib/db';
 import { events, users } from '$lib/db/schema';
 import { eq, isNotNull, SQL } from 'drizzle-orm';
+import { justCreated } from '$lib/server/justCreated';
 import { isTimeZone } from '$lib/schemas';
 
-export async function load({ params, request }: { params: { slug: string }; request: Request }) {
+function fromDatabase(id: string) {
   // one round trip to the database for both
-  const [event, eventUsers] = await db.batch([
-    db.query.events.findFirst({ where: eq(events.id, params.slug) }),
+  return db.batch([
+    db.query.events.findFirst({ where: eq(events.id, id) }),
     db
       .select({
         id: users.id,
@@ -16,8 +17,13 @@ export async function load({ params, request }: { params: { slug: string }; requ
         hasPassword: isNotNull(users.password) as SQL<0 | 1>
       })
       .from(users)
-      .where(eq(users.eventId, params.slug))
+      .where(eq(users.eventId, id))
   ]);
+}
+
+export async function load({ params, request }: { params: { slug: string }; request: Request }) {
+  const created = justCreated.get(params.slug);
+  const [event, eventUsers] = created ? [created, []] : await fromDatabase(params.slug);
   if (!event) {
     throw error(404, `Could not find event with ID ${params.slug}`);
   }
