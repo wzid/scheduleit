@@ -12,9 +12,13 @@
 
   let { children }: Props = $props();
 
-  // lets tests wait until the page is interactive
   onMount(() => {
+    // lets tests wait until the page is interactive
     document.documentElement.dataset.hydrated = 'true';
+    // clicks from before that, see app.html
+    const { earlyClicks } = window;
+    window.earlyClicks = undefined;
+    earlyClicks?.forEach((button) => button.click());
   });
 
   onNavigate((navigation) => {

@@ -7,6 +7,10 @@ declare global {
     // interface PageData {}
     // interface Platform {}
   }
+  interface Window {
+    /** Buttons clicked before the page's code ran, see app.html. */
+    earlyClicks?: HTMLElement[];
+  }
 }
 
 export {};

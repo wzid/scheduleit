@@ -18,6 +18,16 @@
         script.src = 'https://pa.aelew.dev/js/pa-BADsv-oSmaA5P6ji_jSdZ.js';
         document.head.append(script);
       });
+
+      // The page is on screen a little before its own code runs, above all on a repeat visit. Clicks
+      // on buttons in that time are kept, and carried out by +layout.svelte once it can.
+      window.earlyClicks = [];
+      addEventListener('click', ({ target }) => {
+        const button = target.closest('button, [role=button]');
+        // not for a submit button: the browser sends its form without our help
+        const submits = button?.form && button.type === 'submit';
+        if (button && !submits) window.earlyClicks?.push(button);
+      });
     </script>
     %sveltekit.head%
   </head>
