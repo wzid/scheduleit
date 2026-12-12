@@ -1,0 +1,40 @@
+/* The cells of SlotGrid.svelte, which are a string and so cannot carry its scoped styles. */
+.slots {
+  @apply grid gap-x-[1px];
+}
+.slots > * {
+  @apply relative h-2.5 border-zinc-600;
+}
+.slots > .hour {
+  border-top-width: 1px;
+}
+.slots > .half {
+  border-top-width: 1px;
+  border-top-style: dotted;
+}
+
+/* viewing: darken the cell under the pointer */
+.slots > [data-slot]:hover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  @apply bg-black/20;
+}
+
+/* editing. touch-action only on the cells, so a finger on the labels still scrolls */
+.slots.recording {
+  @apply touch-none select-none;
+  /* A change in one block of days does not make the browser lay out the others again. Not while
+     viewing: the details box of a slot has to be able to lie on top of the next block. */
+  contain: layout style;
+}
+.slots.recording > * {
+  @apply scroll-mb-28 scroll-mt-14 bg-zinc-700/70;
+}
+.slots.recording > [aria-checked='true'] {
+  @apply bg-peach-400;
+}
+.slots.recording > :focus-visible {
+  z-index: 1;
+  outline: 2px solid white;
+}
