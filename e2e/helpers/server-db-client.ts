@@ -1,4 +1,5 @@
 // What the server gets for '@libsql/client/web' in an e2e build (see vite.config.ts).
+import { building } from '$app/environment';
 import { createClient as createFileClient, type Config } from '@libsql/client';
 
 /**
@@ -8,6 +9,7 @@ import { createClient as createFileClient, type Config } from '@libsql/client';
  */
 export function createClient(config: Config) {
   const client = createFileClient(config);
-  void client.execute('PRAGMA busy_timeout = 5000');
+  // the build loads this too, in a worker it then stops: do not leave a query running there
+  if (!building) void client.execute('PRAGMA busy_timeout = 5000');
   return client;
 }
