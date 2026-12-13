@@ -27,6 +27,7 @@ export default defineConfig({
     command: `npx tsx e2e/create-db.ts && npx vite build --mode e2e && npx vite preview --mode e2e --port ${E2E_PORT} --strictPort`,
     port: E2E_PORT,
     reuseExistingServer: !process.env.CI,
+    stdout: process.env.CI ? 'pipe' : 'ignore', // shows where the build got to if it hangs
     timeout: 240_000,
     env: {
       // Explicit values win over anything in a local .env file.
