@@ -62,7 +62,11 @@
   const startEditing = async (person: Editing) => {
     saveError = null;
     editing = person;
-    await new Promise((folded) => setTimeout(folded, 150)); // the name form closes above the grid
+    // the name form closes above the grid, which moves the grid
+    await Promise.all([
+      new Promise((done) => setTimeout(done, 150)),
+      tick().then(() => formClosed)
+    ]);
     if (!(await keyboardClosed()) || editing !== person) return;
     // with a long list of people the grid can start below the screen
     if (results.getBoundingClientRect().top > window.innerHeight * 0.6) {
@@ -115,6 +119,9 @@
   let password = $state('');
   let nameError = $state<string | null>(null);
   let takenBy = $state.raw<User | null>(null);
+  /** Pending for as long as the form takes up space on the page. */
+  let formClosed = Promise.resolve();
+  let markFormClosed = () => {};
 
   const openNameForm = () => {
     nameError = null;
@@ -321,6 +328,8 @@
         <div
           class="relative z-20 w-60 !overflow-hidden pb-4"
           transition:slide={{ duration: 100, easing: expoInOut }}
+          onintrostart={() => (formClosed = new Promise((done) => (markFormClosed = done)))}
+          onoutroend={() => markFormClosed()}
         >
           <div transition:fade={{ duration: 500, easing: expoInOut }}>
             <form class="mt-1 flex flex-col gap-2" onsubmit={submitName} novalidate>
