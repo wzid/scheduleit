@@ -29,6 +29,8 @@ export default defineConfig(({ mode, isSsrBuild }) => ({
     include: ['src/**/*.test.ts'],
     environment: 'jsdom',
     setupFiles: ['./vitest-setup.ts'],
+    // the tests with hundreds of random time zone cases take 6 s on GitHub's machines (default: 5 s)
+    testTimeout: 30_000,
     restoreMocks: true
   }
 }));
