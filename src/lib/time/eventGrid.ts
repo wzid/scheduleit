@@ -125,13 +125,15 @@ export function fromZonedWallTime(
 ): Date {
   const [y, m, d] = date.split('-').map(Number);
   const wall = Date.UTC(y, m - 1, d, hour, minute);
-  // offset before and after the wall time; try both, prefer the earlier valid instant
-  const candidates = [offsetMs(wall - 864e5 / 2, timeZone), offsetMs(wall + 864e5 / 2, timeZone)]
+  // offset before and after the wall time; try both, prefer the earlier valid instant. `wall` is up
+  // to 14 hours away from the real instant, so look a full day to either side.
+  const before = offsetMs(wall - DAY_MS, timeZone);
+  const candidates = [before, offsetMs(wall + DAY_MS, timeZone)]
     .map((off) => wall - off)
     .filter((t) => wall - offsetMs(t, timeZone) === t);
   if (candidates.length) return new Date(Math.min(...candidates));
   // skipped wall time: move forward by the size of the gap
-  return new Date(wall - offsetMs(wall - 864e5 / 2, timeZone));
+  return new Date(wall - before);
 }
 
 // ---------------------------------------------------------------------------
