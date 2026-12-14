@@ -129,7 +129,7 @@ export function lerpColor(colorA: string, colorB: string, t: number) {
   const r = lerp(rgbA.r, rgbB.r, t);
   const g = lerp(rgbA.g, rgbB.g, t);
   const b = lerp(rgbA.b, rgbB.b, t);
-  return `rgb(${r}, ${g}, ${b})`;
+  return `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
 }
 
 // percentage progress between a and b using t (b > a)

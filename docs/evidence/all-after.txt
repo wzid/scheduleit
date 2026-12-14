@@ -1,0 +1,21 @@
+# All tests on the fixed branch (4d887a2)
+
+## Vitest
+ ✓ src/lib/selection/pointerDrag.test.ts (7 tests) 26ms
+ ✓ src/lib/time/eventGrid.test.ts (9 tests) 34ms
+ ✓ src/lib/selection/rectangle.test.ts (4 tests) 58ms
+ ✓ src/lib/components/DaySelector.touch.test.ts (5 tests) 50ms
+ ✓ src/lib/components/DayTimeRange.touch.test.ts (6 tests) 109ms
+ ✓ src/lib/components/stuckDrag.test.ts (8 tests) 127ms
+ ✓ src/lib/components/Calendar.auckland.test.ts (1 test) 45ms
+ ✓ src/lib/components/Calendar.chicago.test.ts (2 tests) 54ms
+ ✓ src/lib/time/eventGrid.tz.test.ts (16 tests) 3753ms
+   ✓ shiftColumns moves dates by whole calendar days in any viewer zone > matches Temporal PlainDate.add for every date in 2026-2028 (property)  400ms
+   ✓ properties against the answer key > every slot label matches Temporal for any event zone, viewer zone, date and window  1761ms
+   ✓ properties against the answer key > a slot is the same UTC instant whatever the viewer zone  1256ms
+ Test Files  9 passed (9)
+      Tests  58 passed (58)
+
+## Playwright (all projects)
+  116 skipped
+  139 passed (32.4s)

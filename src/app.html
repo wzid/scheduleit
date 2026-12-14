@@ -3,8 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="%sveltekit.assets%/favicon.png" />
-    <link rel="preconnect" href="https://rsms.me/" />
-    <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
@@ -14,6 +12,16 @@
       // prettier-ignore
       window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
       plausible.init();
+
+      // The page is on screen a little before its own code runs, above all on a repeat visit. Clicks
+      // on buttons in that time are kept, and carried out by +layout.svelte once it can.
+      window.earlyClicks = [];
+      addEventListener('click', ({ target }) => {
+        const button = target.closest('button, [role=button]');
+        // not for a submit button: the browser sends its form without our help
+        const submits = button?.form && button.type === 'submit';
+        if (button && !submits) window.earlyClicks?.push(button);
+      });
     </script>
     %sveltekit.head%
   </head>

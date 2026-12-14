@@ -40,7 +40,7 @@
   {#if title}
     <div class="min-w-52 select-none font-medium leading-none text-white">
       <p>{title}</p>
-      <p class="text-sm font-normal text-zinc-500">What dates might work?</p>
+      <p class="text-sm font-normal text-zinc-400">What dates might work?</p>
     </div>
   {/if}
   <div

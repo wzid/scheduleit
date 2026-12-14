@@ -15,7 +15,7 @@
       href="/">Schedule It!</a
     >
   {/if}
-  <span class="text-sm italic leading-none text-zinc-500">
+  <span class="text-sm italic leading-none text-zinc-400">
     Find the time that works best for your team
   </span>
 </header>

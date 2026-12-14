@@ -2,7 +2,7 @@
 import AvailabilitySelector from './components/AvailabilitySelector.svelte';
 import Button from './components/Button.svelte';
 import Calendar from './components/Calendar.svelte';
-import Combobox from './components/Combobox.svelte';
+import TimeZonePicker from './components/TimeZonePicker.svelte';
 import DateRangePicker from './components/DateRangePicker.svelte';
 import Header from './components/Header.svelte';
 import Footer from './components/Footer.svelte';
@@ -19,7 +19,7 @@ export {
   AvailabilitySelector,
   Button,
   Calendar,
-  Combobox,
+  TimeZonePicker,
   DateRangePicker,
   Header,
   Footer,

@@ -34,7 +34,7 @@
     bind:value
     class={cn(
       sizes[size],
-      'rounded-lg bg-zinc-800/80 p-1 text-center text-peach-200 shadow ring-peach-300 placeholder:text-zinc-500 focus:ring-1 focus-visible:outline-none'
+      'rounded-lg bg-zinc-800/80 p-1 text-center text-peach-200 shadow ring-peach-300 placeholder:text-zinc-400 focus:ring-1 focus-visible:outline-none'
     )}
     type="number"
     {placeholder}

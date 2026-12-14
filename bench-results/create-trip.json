@@ -1,0 +1,177 @@
+{
+ "meta": {
+  "started": "2026-12-12T17:09:57.096Z",
+  "command": "--targets before=26154fededfe6dd4bb249f949fd8ae4e791322c4,after=HEAD --rounds 8 --pages create --visits navigation --out /private/tmp/claude-501/s/800297076455/scratchpad/trip.json",
+  "cpu": "Apple M5",
+  "cores": 10,
+  "os": "darwin 27.0.0",
+  "node": "v20.20.0",
+  "chromium": "160.0.8195.19",
+  "targets": [
+   {
+    "name": "before",
+    "source": "26154fededfe6dd4bb249f949fd8ae4e791322c4"
+   },
+   {
+    "name": "after",
+    "source": "b3f32b88e70b03509e23b0258ed264d2adb3da02"
+   }
+  ],
+  "config": {
+   "BROTLI_QUALITY": 5,
+   "CELL": "[data-slot], [data-day-index], .h-2\\.5.w-20",
+   "DB_LATENCY_MS": 20,
+   "EDIT_CELL": "[data-day-index]",
+   "EVENTS": {
+    "small": {
+     "id": "bench-small",
+     "cells": 96
+    },
+    "heavy": {
+     "id": "bench-heavy",
+     "cells": 1920
+    }
+   },
+   "HOSTS": {
+    "app": "scheduleit.bench",
+    "font": "rsms.me",
+    "analytics": "pa.aelew.dev"
+   },
+   "INITIAL_CWND": 14600,
+   "MAX_CWND": 4194304,
+   "MSS": 1460,
+   "PAGES": {
+    "create": {
+     "path": "/",
+     "kind": "create"
+    },
+    "small": {
+     "path": "/e/bench-small",
+     "kind": "event",
+     "cells": 96
+    },
+    "heavy": {
+     "path": "/e/bench-heavy",
+     "kind": "event",
+     "cells": 1920
+    }
+   },
+   "PROFILES": {
+    "desktop": {
+     "rttMs": 0,
+     "thirdPartyRttMs": 35,
+     "downKbps": "unlimited",
+     "cpuSlowdown": 1,
+     "context": {
+      "viewport": {
+       "width": 1280,
+       "height": 900
+      },
+      "deviceScaleFactor": 1,
+      "isMobile": false,
+      "hasTouch": false
+     }
+    },
+    "phone": {
+     "rttMs": 150,
+     "thirdPartyRttMs": 150,
+     "downKbps": 1638.4,
+     "cpuSlowdown": 4,
+     "context": {
+      "viewport": {
+       "width": 412,
+       "height": 839
+      },
+      "deviceScaleFactor": 2.625,
+      "isMobile": true,
+      "hasTouch": true,
+      "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36"
+     }
+    }
+   },
+   "QUIET_MS": 1000,
+   "REDIS_LATENCY_MS": 20,
+   "SETTLE_TIMEOUT_MS": 45000,
+   "THIRD_PARTY_THINK_MS": 10,
+   "VIEWER_TIME_ZONE": "America/Chicago",
+   "VIEW_CELL": "[data-slot], .h-2\\.5.w-20:not([data-day-index])"
+  },
+  "benchVersion": 2,
+  "benchHashes": {
+   "bench/README.md": "685473f950ae86a188a1cd8c679e545fd0e2472e49f7372e4a40dd30c300bcb1",
+   "bench/app-server.mjs": "cc2edd64e6ae89f745b202b3fcf1636b147682092686655df98982c5501df835",
+   "bench/config.mjs": "c2f05f59d8afe59ebc4ae47bd446e20b78a4973bf277b2b5ef97731aad690774",
+   "bench/edge.mjs": "e5a78a00ef833ebd1abff88620527d462e58957182e04674fab2e819f1fc8099",
+   "bench/floor.mjs": "0d748beb9507e3a6f0bbad72cad92c5b3d488077842a04492ab72a0fcae2e5c3",
+   "bench/measure.mjs": "44de3705e8af4eefe6e23bf48b19ac59a2a2c98fa51e8fb66ec5858c6e64b8e6",
+   "bench/network.mjs": "210188824ea61f9ce5c8dff3764414cffec5604eef41f40a244036d5a1cf3adc",
+   "bench/report.mjs": "71618e16f65b1e49374db4e8287e8f325d3b8ecb1a210808162d08f43fa049ca",
+   "bench/run.mjs": "c0f682ce1d42716ce00b5ef0b248b7e3f281c100176afcc4ab6af939fddc3ba4",
+   "bench/seed.mjs": "9218c8dfcfef7a7b2ac2d74ad12f1f46b109c57b591ba6062de315cc62217219",
+   "bench/stubs.mjs": "6c897e26f939473c9a22702804728a0f12787000cb6ba323205186809bfb352d",
+   "bench/targets.mjs": "483009e80759cf86ca022d3e66e2217e2daf5c2c57d81a11731a8110542b4250",
+   "bench-v2/README.md": "1de1f544f89bb9086649a857edccc36bf6a875714c6accc8ecc05ff5d9ab7909",
+   "bench-v2/interactions.mjs": "c9a99c765c7e13f6e1deca544197944715fef6f66c889ad3e4b150cb552cbf59",
+   "bench-v2/run.mjs": "0886d178ccfb91a6f82702c46e3078dabc2b09e28d4d8f59fc49af300240915b"
+  },
+  "loadAverage": [
+   3.17,
+   3.23,
+   3.05,
+   3.03,
+   2.72,
+   2.82,
+   2.61,
+   2.74,
+   2.56
+  ],
+  "finished": "2026-12-12T17:11:30.563Z"
+ },
+ "samples": {
+  "before": {
+   "desktop/create/action/createToEvent": [
+    131.19999998807907,
+    115.69999998807907,
+    117.59999999403954,
+    116.5,
+    116.5,
+    116.39999997615814,
+    116.40000000596046,
+    116.40000000596046
+   ],
+   "phone/create/action/createToEvent": [
+    280.5,
+    282.7999999821186,
+    283.39999997615814,
+    266.19999998807907,
+    265.59999999403954,
+    265.80000001192093,
+    265.2000000178814,
+    282.69999998807907
+   ]
+  },
+  "after": {
+   "desktop/create/action/createToEvent": [
+    98.80000001192093,
+    101.7000000178814,
+    99.69999998807907,
+    99.69999998807907,
+    99.59999999403954,
+    99.59999999403954,
+    99.5,
+    99.7999999821186
+   ],
+   "phone/create/action/createToEvent": [
+    250.10000002384186,
+    249.90000000596046,
+    249.59999999403954,
+    248.39999997615814,
+    249.40000000596046,
+    249.60000002384186,
+    249,
+    251.09999999403954
+   ]
+  }
+ },
+ "errors": []
+}

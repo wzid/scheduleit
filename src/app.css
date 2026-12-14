@@ -1,3 +1,6 @@
+@import './lib/fonts/fonts.css';
+@import './lib/components/slots.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

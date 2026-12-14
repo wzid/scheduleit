@@ -1,9 +1,10 @@
 <script lang="ts">
-  import ArrowUpRightIcon from '@lucide/svelte/icons/arrow-up-right';
+  import Icon from '$lib/components/Icon.svelte';
+  import { arrowUpRight } from '$lib/icons';
 </script>
 
 <footer
-  class="mt-auto flex flex-col items-center gap-1.5 py-6 pb-8 pt-12 text-center text-sm lowercase leading-none text-zinc-500"
+  class="mt-auto flex flex-col items-center gap-1.5 py-6 pb-8 pt-12 text-center text-sm lowercase leading-none text-zinc-400"
 >
   <div>
     <span>
@@ -14,18 +15,21 @@
     <a class="shine" href="https://github.com/wzid/scheduleit">GitHub</a>
   </div>
   <a
-    class="flex w-fit gap-1 text-peach-300/80 transition-colors hover:text-peach-300/60"
+    class="text-balance leading-tight text-peach-300/80 transition-colors hover:text-peach-300/60"
     href="https://buymeacoffee.com/cameronkffn"
     target="_blank"
   >
-    If you found this useful, consider supporting us! <ArrowUpRightIcon class="size-4" />
+    If you found this useful, consider supporting us!&nbsp;<Icon
+      path={arrowUpRight}
+      class="inline size-4"
+    />
   </a>
 </footer>
 
 <style lang="postcss">
   :root {
     --shadow: theme(colors.peach.300);
-    --text-color: theme(colors.zinc.500);
+    --text-color: theme(colors.zinc.400);
   }
 
   .shine {

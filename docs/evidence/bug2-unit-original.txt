@@ -1,0 +1,13 @@
+# Bug 2 component tests (from ec04690) run on 982b4ce = ORIGINAL drag logic
+
+   × DayTimeRange: a drag always ends > right-click does not start a drag (the context menu swallows mouseup on macOS/Linux) 30ms
+   × DayTimeRange: a drag always ends > window blur mid-drag (alt-tab, notification) ends the drag 7ms
+   × DayTimeRange: a drag always ends > a mouse move with no button held ends the drag (mouseup lost outside the window) 6ms
+   × DayTimeRange: a drag always ends > leaving recording mode mid-drag (Escape / Cancel) does not leave a drag armed for the next recording 14ms
+   ✓ DayTimeRange: a drag always ends > releasing outside the grid ends the drag 5ms
+   ✓ DayTimeRange: a drag always ends > touchcancel / pointercancel ends the drag 6ms
+   × DaySelector: a drag always ends > right-click does not start a drag 5ms
+   × DaySelector: a drag always ends > window blur mid-drag commits what was shown and stops following the mouse 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  6 failed | 2 passed (8)

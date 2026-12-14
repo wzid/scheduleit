@@ -1,0 +1,16 @@
+# Bug 1 component tests on 982b4ce (original drag logic + test files/hooks only)
+
+   × DaySelector > a finger drag from Su to W selects Su, M, T, W 25ms
+   × DaySelector > a finger drag starting on a selected day deselects the range 3ms
+   ✓ DaySelector > a tap toggles exactly one day 4ms
+   ✓ DaySelector > a mouse drag selects the range 3ms
+   × DaySelector > the mouse still works after a touch (hybrid laptop/tablet) 3ms
+   × DayTimeRange touch input > a tap selects exactly the tapped slot (compat mouse events must not toggle it back) 25ms
+   × DayTimeRange touch input > tapping a selected slot clears it 8ms
+   ✓ DayTimeRange touch input > dragging a finger down a column selects the whole range 5ms
+   ✓ DayTimeRange touch input > dragging diagonally selects the rectangle 5ms
+   ✓ DayTimeRange touch input > dragging from a selected slot deselects the range 5ms
+   × DayTimeRange touch input > a second finger does not move the drag anchor or start a new drag 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed (2)
+      Tests  6 failed | 5 passed (11)

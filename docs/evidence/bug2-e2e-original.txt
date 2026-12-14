@@ -1,0 +1,28 @@
+# Bug 2 E2E (from ec04690) on 982b4ce = ORIGINAL drag logic
+  ✓   5 [desktop-chromium] › e2e/mouse.spec.ts:37:1 › click toggles a single slot (819ms)
+  ✓   2 [desktop-chromium] › e2e/mouse.spec.ts:46:3 › bug 2: the drag always ends › releasing outside the grid ends the drag (950ms)
+  ✘   1 [desktop-chromium] › e2e/mouse.spec.ts:66:3 › bug 2: the drag always ends › right-click does not start a drag (context menu swallows mouseup) (922ms)
+  ✓   3 [desktop-chromium] › e2e/mouse.spec.ts:28:1 › drag-select then drag-deselect (1.0s)
+  ✓   7 [desktop-chromium] › e2e/mouse.spec.ts:114:3 › day boxes with a mouse › drag selects a range, drag from a selected day removes (689ms)
+  ✘   6 [desktop-chromium] › e2e/mouse.spec.ts:90:3 › bug 2: the drag always ends › window blur mid-drag ends the drag (synthetic blur: weaker evidence) (795ms)
+  ✓   8 [desktop-firefox] › e2e/mouse.spec.ts:28:1 › drag-select then drag-deselect (1.6s)
+  ✓   9 [desktop-firefox] › e2e/mouse.spec.ts:37:1 › click toggles a single slot (1.6s)
+  ✓  10 [desktop-firefox] › e2e/mouse.spec.ts:46:3 › bug 2: the drag always ends › releasing outside the grid ends the drag (1.8s)
+  ✘  11 [desktop-firefox] › e2e/mouse.spec.ts:66:3 › bug 2: the drag always ends › right-click does not start a drag (context menu swallows mouseup) (1.5s)
+  ✘   4 [desktop-chromium] › e2e/mouse.spec.ts:78:3 › bug 2: the drag always ends › day boxes: right-click does not start a drag (5.8s)
+  ✘  12 [desktop-firefox] › e2e/mouse.spec.ts:78:3 › bug 2: the drag always ends › day boxes: right-click does not start a drag (5.9s)
+  ✓  16 [desktop-webkit] › e2e/mouse.spec.ts:37:1 › click toggles a single slot (5.2s)
+  ✓  15 [desktop-webkit] › e2e/mouse.spec.ts:28:1 › drag-select then drag-deselect (6.9s)
+  ✓  17 [desktop-webkit] › e2e/mouse.spec.ts:46:3 › bug 2: the drag always ends › releasing outside the grid ends the drag (2.1s)
+  ✓  14 [desktop-firefox] › e2e/mouse.spec.ts:114:3 › day boxes with a mouse › drag selects a range, drag from a selected day removes (7.7s)
+  ✘  18 [desktop-webkit] › e2e/mouse.spec.ts:66:3 › bug 2: the drag always ends › right-click does not start a drag (context menu swallows mouseup) (611ms)
+  ✘  13 [desktop-firefox] › e2e/mouse.spec.ts:90:3 › bug 2: the drag always ends › window blur mid-drag ends the drag (synthetic blur: weaker evidence) (8.4s)
+  ✘  20 [desktop-webkit] › e2e/mouse.spec.ts:90:3 › bug 2: the drag always ends › window blur mid-drag ends the drag (synthetic blur: weaker evidence) (673ms)
+  ✓  21 [desktop-webkit] › e2e/mouse.spec.ts:114:3 › day boxes with a mouse › drag selects a range, drag from a selected day removes (708ms)
+  ✘  19 [desktop-webkit] › e2e/mouse.spec.ts:78:3 › bug 2: the drag always ends › day boxes: right-click does not start a drag (6.0s)
+    Error: expect(locator).toHaveCount(expected) failed
+    Error: expect(locator).toHaveCount(expected) failed
+    Error: expect(locator).toHaveCount(expected) failed
+  9 failed
+  14 skipped
+  12 passed (23.0s)

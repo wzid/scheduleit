@@ -1,0 +1,469 @@
+{
+ "meta": {
+  "started": "2026-12-12T14:43:22.996Z",
+  "command": "--targets ui=4ca780d,old=9bf0482,oldfast=0e56713,floor,floor-cached --rounds 2 --visits interactions --out /private/tmp/claude-501/s/800297076455/scratchpad/v2val.json",
+  "cpu": "Apple M5",
+  "cores": 10,
+  "os": "darwin 27.0.0",
+  "node": "v20.20.0",
+  "chromium": "160.0.8195.19",
+  "targets": [
+   {
+    "name": "ui",
+    "source": "4ca780d06a34d19381d8824144e2e055eae3cc83"
+   },
+   {
+    "name": "old",
+    "source": "9bf04822cf4ac8cd12ebb752f71adfa366cc2fd7"
+   },
+   {
+    "name": "oldfast",
+    "source": "0e56713a498a9f52590e85d5e569bb61db7c4ddc"
+   },
+   {
+    "name": "floor",
+    "source": "floor"
+   },
+   {
+    "name": "floor-cached",
+    "source": "floor-cached"
+   }
+  ],
+  "config": {
+   "BROTLI_QUALITY": 5,
+   "CELL": "[data-slot], [data-day-index], .h-2\\.5.w-20",
+   "DB_LATENCY_MS": 20,
+   "EDIT_CELL": "[data-day-index]",
+   "EVENTS": {
+    "small": {
+     "id": "bench-small",
+     "cells": 96
+    },
+    "heavy": {
+     "id": "bench-heavy",
+     "cells": 1920
+    }
+   },
+   "HOSTS": {
+    "app": "scheduleit.bench",
+    "font": "rsms.me",
+    "analytics": "pa.aelew.dev"
+   },
+   "INITIAL_CWND": 14600,
+   "MAX_CWND": 4194304,
+   "MSS": 1460,
+   "PAGES": {
+    "create": {
+     "path": "/",
+     "kind": "create"
+    },
+    "small": {
+     "path": "/e/bench-small",
+     "kind": "event",
+     "cells": 96
+    },
+    "heavy": {
+     "path": "/e/bench-heavy",
+     "kind": "event",
+     "cells": 1920
+    }
+   },
+   "PROFILES": {
+    "desktop": {
+     "rttMs": 0,
+     "thirdPartyRttMs": 35,
+     "downKbps": "unlimited",
+     "cpuSlowdown": 1,
+     "context": {
+      "viewport": {
+       "width": 1280,
+       "height": 900
+      },
+      "deviceScaleFactor": 1,
+      "isMobile": false,
+      "hasTouch": false
+     }
+    },
+    "phone": {
+     "rttMs": 150,
+     "thirdPartyRttMs": 150,
+     "downKbps": 1638.4,
+     "cpuSlowdown": 4,
+     "context": {
+      "viewport": {
+       "width": 412,
+       "height": 839
+      },
+      "deviceScaleFactor": 2.625,
+      "isMobile": true,
+      "hasTouch": true,
+      "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36"
+     }
+    }
+   },
+   "QUIET_MS": 1000,
+   "REDIS_LATENCY_MS": 20,
+   "SETTLE_TIMEOUT_MS": 45000,
+   "THIRD_PARTY_THINK_MS": 10,
+   "VIEWER_TIME_ZONE": "America/Chicago",
+   "VIEW_CELL": "[data-slot], .h-2\\.5.w-20:not([data-day-index])"
+  },
+  "benchVersion": 2,
+  "benchHashes": {
+   "bench/README.md": "685473f950ae86a188a1cd8c679e545fd0e2472e49f7372e4a40dd30c300bcb1",
+   "bench/app-server.mjs": "cc2edd64e6ae89f745b202b3fcf1636b147682092686655df98982c5501df835",
+   "bench/config.mjs": "c2f05f59d8afe59ebc4ae47bd446e20b78a4973bf277b2b5ef97731aad690774",
+   "bench/edge.mjs": "e5a78a00ef833ebd1abff88620527d462e58957182e04674fab2e819f1fc8099",
+   "bench/floor.mjs": "0d748beb9507e3a6f0bbad72cad92c5b3d488077842a04492ab72a0fcae2e5c3",
+   "bench/measure.mjs": "44de3705e8af4eefe6e23bf48b19ac59a2a2c98fa51e8fb66ec5858c6e64b8e6",
+   "bench/network.mjs": "210188824ea61f9ce5c8dff3764414cffec5604eef41f40a244036d5a1cf3adc",
+   "bench/report.mjs": "71618e16f65b1e49374db4e8287e8f325d3b8ecb1a210808162d08f43fa049ca",
+   "bench/run.mjs": "c0f682ce1d42716ce00b5ef0b248b7e3f281c100176afcc4ab6af939fddc3ba4",
+   "bench/seed.mjs": "9218c8dfcfef7a7b2ac2d74ad12f1f46b109c57b591ba6062de315cc62217219",
+   "bench/stubs.mjs": "6c897e26f939473c9a22702804728a0f12787000cb6ba323205186809bfb352d",
+   "bench/targets.mjs": "483009e80759cf86ca022d3e66e2217e2daf5c2c57d81a11731a8110542b4250",
+   "bench-v2/README.md": "1de1f544f89bb9086649a857edccc36bf6a875714c6accc8ecc05ff5d9ab7909",
+   "bench-v2/interactions.mjs": "c9a99c765c7e13f6e1deca544197944715fef6f66c889ad3e4b150cb552cbf59",
+   "bench-v2/run.mjs": "0886d178ccfb91a6f82702c46e3078dabc2b09e28d4d8f59fc49af300240915b"
+  },
+  "loadAverage": [
+   2.61,
+   2.54,
+   2.39
+  ],
+  "finished": "2026-12-12T14:46:39.607Z"
+ },
+ "samples": {
+  "ui": {
+   "desktop/heavy/action/startEditing": [
+    118.5,
+    125.90000000596046
+   ],
+   "desktop/heavy/action/dragCpuPerMove": [
+    4.055000000000001,
+    4.236174999999998
+   ],
+   "desktop/heavy/action/dragLatencyMedian": [
+    15.800000011920929,
+    15.599999994039536
+   ],
+   "desktop/heavy/action/dragLatencyWorst": [
+    26.400000005960464,
+    24.099999994039536
+   ],
+   "desktop/heavy/action/stopEditing": [
+    196.19999998807907,
+    185.09999999403954
+   ],
+   "desktop/heavy/action/nameToGrid": [
+    113.30000001192093,
+    113.09999999403954
+   ],
+   "desktop/heavy/action/save": [
+    277.19999998807907,
+    276.09999999403954
+   ],
+   "desktop/heavy/action/addPerson": [
+    390.5,
+    389.19999998807907
+   ],
+   "phone/heavy/action/startEditing": [
+    372.90000000596046,
+    372.19999998807907
+   ],
+   "phone/heavy/action/dragCpuPerMove": [
+    7.534325000000003,
+    7.548149999999998
+   ],
+   "phone/heavy/action/dragLatencyMedian": [
+    15.099999994039536,
+    15.099999994039536
+   ],
+   "phone/heavy/action/dragLatencyWorst": [
+    21.5,
+    24
+   ],
+   "phone/heavy/action/stopEditing": [
+    640.5999999940395,
+    643.1000000238419
+   ],
+   "phone/heavy/action/nameToGrid": [
+    334.90000000596046,
+    339.10000002384186
+   ],
+   "phone/heavy/action/save": [
+    906.7000000178814,
+    911.6999999880791
+   ],
+   "phone/heavy/action/addPerson": [
+    1241.6000000238419,
+    1250.800000011921
+   ]
+  },
+  "old": {
+   "desktop/heavy/action/startEditing": [
+    115.30000001192093,
+    113.90000000596046
+   ],
+   "desktop/heavy/action/dragCpuPerMove": [
+    3.413025,
+    4.5120749999999985
+   ],
+   "desktop/heavy/action/dragLatencyMedian": [
+    15.5,
+    15.200000017881393
+   ],
+   "desktop/heavy/action/dragLatencyWorst": [
+    19.799999982118607,
+    24
+   ],
+   "desktop/heavy/action/stopEditing": [
+    166.90000000596046,
+    169.09999999403954
+   ],
+   "desktop/heavy/action/nameToGrid": [
+    195.2999999821186,
+    192.59999999403954
+   ],
+   "desktop/heavy/action/save": [
+    293.40000000596046,
+    288.40000000596046
+   ],
+   "desktop/heavy/action/addPerson": [
+    488.69999998807907,
+    481
+   ],
+   "phone/heavy/action/startEditing": [
+    377.59999999403954,
+    374.59999999403954
+   ],
+   "phone/heavy/action/dragCpuPerMove": [
+    6.597925000000005,
+    6.518675000000002
+   ],
+   "phone/heavy/action/dragLatencyMedian": [
+    15.099999994039536,
+    15.400000005960464
+   ],
+   "phone/heavy/action/dragLatencyWorst": [
+    25.599999994039536,
+    20.30000001192093
+   ],
+   "phone/heavy/action/stopEditing": [
+    630.7000000178814,
+    632.3000000119209
+   ],
+   "phone/heavy/action/nameToGrid": [
+    578.0999999940395,
+    571.7000000178814
+   ],
+   "phone/heavy/action/save": [
+    928.9000000059605,
+    928.4000000059605
+   ],
+   "phone/heavy/action/addPerson": [
+    1507,
+    1500.1000000238419
+   ]
+  },
+  "oldfast": {
+   "desktop/heavy/action/startEditing": [
+    46.5,
+    46.29999998211861
+   ],
+   "desktop/heavy/action/dragCpuPerMove": [
+    3.2982750000000003,
+    4.29895
+   ],
+   "desktop/heavy/action/dragLatencyMedian": [
+    14.800000011920929,
+    14.599999994039536
+   ],
+   "desktop/heavy/action/dragLatencyWorst": [
+    16.80000001192093,
+    16
+   ],
+   "desktop/heavy/action/stopEditing": [
+    20.899999976158142,
+    14.199999988079071
+   ],
+   "desktop/heavy/action/nameToGrid": [
+    86.90000000596046,
+    90.09999999403954
+   ],
+   "desktop/heavy/action/save": [
+    77.90000000596046,
+    70.09999999403954
+   ],
+   "desktop/heavy/action/addPerson": [
+    164.80000001192093,
+    160.19999998807907
+   ],
+   "phone/heavy/action/startEditing": [
+    75.10000002384186,
+    73.40000000596046
+   ],
+   "phone/heavy/action/dragCpuPerMove": [
+    2.1546250000000002,
+    2.4676249999999995
+   ],
+   "phone/heavy/action/dragLatencyMedian": [
+    15.400000005960464,
+    15.200000017881393
+   ],
+   "phone/heavy/action/dragLatencyWorst": [
+    17.19999998807907,
+    18.400000005960464
+   ],
+   "phone/heavy/action/stopEditing": [
+    36,
+    35.70000001788139
+   ],
+   "phone/heavy/action/nameToGrid": [
+    251.2999999821186,
+    251.2999999821186
+   ],
+   "phone/heavy/action/save": [
+    242.59999999403954,
+    240.19999998807907
+   ],
+   "phone/heavy/action/addPerson": [
+    493.89999997615814,
+    491.4999999701977
+   ]
+  },
+  "floor": {
+   "desktop/heavy/action/startEditing": [
+    14.800000011920929,
+    15.200000017881393
+   ],
+   "desktop/heavy/action/dragCpuPerMove": [
+    2.79165,
+    2.940025
+   ],
+   "desktop/heavy/action/dragLatencyMedian": [
+    14.400000005960464,
+    14.400000005960464
+   ],
+   "desktop/heavy/action/dragLatencyWorst": [
+    16.600000023841858,
+    16.100000023841858
+   ],
+   "desktop/heavy/action/stopEditing": [
+    4.9000000059604645,
+    5.600000023841858
+   ],
+   "desktop/heavy/action/nameToGrid": [
+    48.5,
+    33.29999998211861
+   ],
+   "desktop/heavy/action/save": [
+    33.80000001192093,
+    33.29999998211861
+   ],
+   "desktop/heavy/action/addPerson": [
+    82.30000001192093,
+    66.59999996423721
+   ],
+   "phone/heavy/action/startEditing": [
+    15.199999988079071,
+    15.5
+   ],
+   "phone/heavy/action/dragCpuPerMove": [
+    1.8160750000000003,
+    1.6840000000000004
+   ],
+   "phone/heavy/action/dragLatencyMedian": [
+    15.5,
+    15.400000005960464
+   ],
+   "phone/heavy/action/dragLatencyWorst": [
+    16.200000017881393,
+    16.600000023841858
+   ],
+   "phone/heavy/action/stopEditing": [
+    8.599999994039536,
+    7.5
+   ],
+   "phone/heavy/action/nameToGrid": [
+    182.09999999403954,
+    182.5
+   ],
+   "phone/heavy/action/save": [
+    184.59999999403954,
+    184
+   ],
+   "phone/heavy/action/addPerson": [
+    366.69999998807907,
+    366.5
+   ]
+  },
+  "floor-cached": {
+   "desktop/heavy/action/startEditing": [
+    13.799999982118607,
+    14.899999976158142
+   ],
+   "desktop/heavy/action/dragCpuPerMove": [
+    2.6052500000000003,
+    3.359725
+   ],
+   "desktop/heavy/action/dragLatencyMedian": [
+    14.399999976158142,
+    14.399999976158142
+   ],
+   "desktop/heavy/action/dragLatencyWorst": [
+    16.30000001192093,
+    15
+   ],
+   "desktop/heavy/action/stopEditing": [
+    4.800000011920929,
+    5.4000000059604645
+   ],
+   "desktop/heavy/action/nameToGrid": [
+    47.900000005960464,
+    45.900000005960464
+   ],
+   "desktop/heavy/action/save": [
+    33.099999994039536,
+    32.29999998211861
+   ],
+   "desktop/heavy/action/addPerson": [
+    81,
+    78.19999998807907
+   ],
+   "phone/heavy/action/startEditing": [
+    15.199999988079071,
+    14.599999994039536
+   ],
+   "phone/heavy/action/dragCpuPerMove": [
+    1.72775,
+    1.912975
+   ],
+   "phone/heavy/action/dragLatencyMedian": [
+    15.199999988079071,
+    15.300000011920929
+   ],
+   "phone/heavy/action/dragLatencyWorst": [
+    17.700000017881393,
+    16.900000005960464
+   ],
+   "phone/heavy/action/stopEditing": [
+    8.700000017881393,
+    7.9000000059604645
+   ],
+   "phone/heavy/action/nameToGrid": [
+    181.7000000178814,
+    181.40000000596046
+   ],
+   "phone/heavy/action/save": [
+    184.2000000178814,
+    184.09999999403954
+   ],
+   "phone/heavy/action/addPerson": [
+    365.9000000357628,
+    365.5
+   ]
+  }
+ },
+ "errors": []
+}
